@@ -1,0 +1,22 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks"
+import * as ChannelCard from "./molecules/ChannelCard.stories"
+
+<Meta title="Overview" />
+
+# Component library
+
+Two levels, so it is clear what to reach for.
+
+**Atoms** are the smallest pieces: a button, a badge, an input, a channel icon. Each does one thing.
+
+**Molecules** are atoms working together on one job. The channel card below is a channel icon, a name, a line of text and a button, with a badge when there is something to say.
+
+<Canvas of={ChannelCard.Available} />
+
+## Which one do I need?
+
+1. Look in Molecules for something that already does the job.
+2. If nothing fits, build it from Atoms.
+3. Add a new atom only when no atom can do it. It arrives with a story for every state.
+
+Colour, type, spacing and motion values come from `tokens/tokens.css`. Use the theme button in the toolbar to see any component in dark mode.

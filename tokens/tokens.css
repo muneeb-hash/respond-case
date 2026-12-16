@@ -1,0 +1,370 @@
+/*
+ * tokens/tokens.css: the single source of design values.
+ * Every colour, radius, shadow and measure in the product is defined here and
+ * exposed as Tailwind utilities in the @theme block. Components never hold raw values.
+ *
+ * Brand hue is respond.io blue (about 260 in OKLCH). All neutrals are tinted to it.
+ */
+
+:root {
+  /* Surfaces. Canvas is the app background, card is the raised work surface. */
+  --canvas: oklch(0.963 0.009 262);
+  --background: oklch(0.995 0.002 262);
+  --foreground: oklch(0.225 0.04 272);
+  --card: oklch(0.997 0.0015 262);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+
+  /* The blue of respond.io's own logo, for the mark only. */
+  --brand: #1d72ff;
+  --primary: oklch(0.555 0.222 261);
+  --primary-hover: oklch(0.495 0.215 263);
+  --primary-foreground: oklch(0.99 0.004 262);
+  --primary-subtle: oklch(0.955 0.024 260);
+  --secondary: oklch(0.945 0.011 262);
+  --secondary-foreground: oklch(0.3 0.04 270);
+  --muted: oklch(0.968 0.007 262);
+  --muted-foreground: oklch(0.495 0.028 268);
+  --accent: oklch(0.95 0.012 262);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.53 0.2 24);
+  --border: oklch(0.912 0.012 264);
+  --input: oklch(0.87 0.016 264);
+  /* Primary as text. Separate from the fill, because dark surfaces need a lighter blue. */
+  --link: var(--primary);
+  --ring: oklch(0.62 0.19 260);
+
+  /* The frame: top bar and sidebar share one quiet surface, the page is the raised one. */
+  --sidebar: oklch(0.977 0.006 262);
+  --sidebar-foreground: oklch(0.37 0.035 268);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: oklch(0.932 0.011 262);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
+  /* Ink: the dark brand surface */
+  --ink: oklch(0.215 0.055 275);
+  --ink-foreground: oklch(0.97 0.008 262);
+  --ink-muted: oklch(0.78 0.035 265);
+
+  /* Status. Solid, subtle surface, border, readable text. */
+  --status-blocker: oklch(0.57 0.2 25);
+  --status-blocker-subtle: oklch(0.972 0.014 25);
+  --status-blocker-border: oklch(0.89 0.05 25);
+  --status-blocker-foreground: oklch(0.43 0.15 26);
+
+  --status-warning: oklch(0.74 0.16 68);
+  --status-warning-subtle: oklch(0.978 0.025 85);
+  --status-warning-border: oklch(0.9 0.075 82);
+  --status-warning-foreground: oklch(0.44 0.095 62);
+
+  --status-success: oklch(0.56 0.135 156);
+  --status-success-subtle: oklch(0.972 0.022 160);
+  --status-success-border: oklch(0.885 0.06 158);
+  --status-success-foreground: oklch(0.39 0.09 157);
+
+  --status-info: oklch(0.555 0.222 261);
+  --status-info-subtle: oklch(0.968 0.018 260);
+  --status-info-border: oklch(0.89 0.045 260);
+  --status-info-foreground: oklch(0.37 0.13 264);
+
+  --status-pending: oklch(0.66 0.14 62);
+  --status-pending-subtle: oklch(0.98 0.018 80);
+  --status-pending-border: oklch(0.91 0.055 78);
+  --status-pending-foreground: oklch(0.4 0.075 58);
+
+  /* Progress */
+  --progress-track: oklch(0.915 0.014 262);
+  --progress-fill: var(--primary);
+  --progress-fill-complete: var(--status-success);
+  --progress-height: 0.375rem;
+  --progress-height-lg: 0.5rem;
+
+  /* Artwork: one dawn palette, used by the Artwork component only */
+  --art-base: oklch(0.34 0.15 266);
+  --art-deep: oklch(0.24 0.09 272);
+  --art-blue: oklch(0.58 0.22 260);
+  --art-sky: oklch(0.8 0.1 238);
+  --art-peach: oklch(0.86 0.1 62);
+  --art-coral: oklch(0.73 0.17 38);
+
+  --art-tint: oklch(0.93 0.035 260);
+
+  /* Chat surfaces, per channel */
+  --chat-agent: oklch(0.95 0.024 260);
+  --chat-customer: oklch(0.962 0.008 264);
+  --chat-whatsapp: oklch(0.53 0.125 155);
+  --chat-whatsapp-bar: oklch(0.38 0.07 172);
+  --chat-whatsapp-wall: oklch(0.935 0.018 82);
+  --chat-whatsapp-bubble: oklch(0.945 0.065 138);
+  --chat-telegram: oklch(0.62 0.14 238);
+  --chat-telegram-bar: oklch(0.5 0.12 240);
+  --chat-telegram-wall: oklch(0.9 0.045 220);
+  --chat-telegram-bubble: oklch(0.955 0.05 145);
+  --chat-instagram: oklch(0.6 0.22 5);
+  --chat-messenger: oklch(0.6 0.2 264);
+  --chat-tiktok: oklch(0.21 0.012 265);
+  --chat-line: oklch(0.62 0.19 148);
+  --chat-viber: oklch(0.52 0.15 295);
+  --chat-wechat: oklch(0.62 0.18 141);
+  --chat-generic: oklch(0.5 0.1 262);
+  --chat-email: oklch(0.58 0.17 32);
+  --chat-sms: oklch(0.53 0.1 205);
+  --chat-rcs: oklch(0.55 0.17 255);
+  --chat-calls: oklch(0.53 0.11 172);
+  --chat-webchat: oklch(0.53 0.18 285);
+  --chat-custom: oklch(0.42 0.05 268);
+  --chat-surface: oklch(0.998 0.001 262);
+  --chat-text: oklch(0.24 0.02 265);
+  --chat-meta: oklch(0.5 0.02 265);
+
+  /* Illustrated people */
+  --skin-1: oklch(0.87 0.055 62);
+  --skin-2: oklch(0.74 0.085 56);
+  --skin-3: oklch(0.56 0.08 48);
+  --skin-4: oklch(0.42 0.06 44);
+  --hair-1: oklch(0.24 0.02 50);
+  --hair-2: oklch(0.42 0.075 48);
+  --hair-3: oklch(0.76 0.11 78);
+  --hair-4: oklch(0.55 0.14 36);
+  --wash-1: oklch(0.88 0.07 240);
+  --wash-2: oklch(0.89 0.08 62);
+  --wash-3: oklch(0.89 0.07 160);
+  --wash-4: oklch(0.87 0.07 18);
+
+  /* Spacing (4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-card: var(--space-6);
+  --space-page-x: var(--space-4);
+  --space-page-x-md: var(--space-8);
+
+  /* Radius */
+  --radius: 0.625rem;
+  --radius-control: 0.625rem;
+  --radius-surface: 1rem;
+  --radius-panel: 1.25rem;
+  --radius-pill: 9999px;
+
+  /* Elevation: tinted, tight, two levels plus the device */
+  --elevation-1: 0 1px 2px oklch(0.3 0.06 270 / 7%);
+  --elevation-2: 0 1px 2px oklch(0.3 0.06 270 / 6%), 0 10px 28px -10px oklch(0.3 0.08 270 / 16%);
+  --elevation-3: 0 2px 6px oklch(0.2 0.08 270 / 10%), 0 30px 60px -20px oklch(0.2 0.1 270 / 38%);
+  --elevation-button: inset 0 1px 0 oklch(1 0 0 / 18%), 0 1px 2px oklch(0.35 0.16 262 / 35%);
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Touch target and measures */
+  --target-min: 2.75rem;
+  --topbar-height: 3.5rem;
+  --nav-width: 14.5rem;
+  --measure-content: 46rem;
+  --measure-wide: 72rem;
+  /* Channel setup keeps one height, so nothing jumps between steps. */
+  --setup-height: 33.5rem;
+  /* The same on phones, where fields stack. */
+  --setup-height-phone: 38rem;
+  --questions-height: 32rem;
+  --measure-narrow: 25rem;
+}
+
+.dark {
+  --canvas: oklch(0.175 0.022 270);
+  --background: oklch(0.215 0.024 270);
+  --foreground: oklch(0.95 0.008 262);
+  --card: oklch(0.225 0.025 270);
+  --primary: oklch(0.555 0.205 260);
+  --primary-hover: oklch(0.66 0.18 259);
+  --primary-subtle: oklch(0.3 0.07 264);
+  --secondary: oklch(0.3 0.028 268);
+  --secondary-foreground: oklch(0.94 0.008 262);
+  --muted: oklch(0.265 0.026 269);
+  --muted-foreground: oklch(0.74 0.024 264);
+  --accent: oklch(0.3 0.03 268);
+  --destructive: oklch(0.7 0.17 22);
+  --border: oklch(0.325 0.028 268);
+  --input: oklch(0.4 0.032 268);
+  --link: oklch(0.73 0.14 258);
+  --ring: oklch(0.68 0.16 258);
+
+  --status-blocker: oklch(0.7 0.17 22);
+  --status-blocker-subtle: oklch(0.28 0.05 22);
+  --status-blocker-border: oklch(0.42 0.09 22);
+  --status-blocker-foreground: oklch(0.9 0.05 20);
+  --status-warning: oklch(0.82 0.15 78);
+  --status-warning-subtle: oklch(0.29 0.045 78);
+  --status-warning-border: oklch(0.43 0.075 78);
+  --status-warning-foreground: oklch(0.91 0.07 84);
+  --status-success: oklch(0.72 0.14 156);
+  --status-success-subtle: oklch(0.275 0.04 158);
+  --status-success-border: oklch(0.41 0.07 157);
+  --status-success-foreground: oklch(0.9 0.06 158);
+  --status-info: oklch(0.7 0.15 258);
+  --status-info-subtle: oklch(0.285 0.055 264);
+  --status-info-border: oklch(0.42 0.085 262);
+  --status-info-foreground: oklch(0.9 0.04 260);
+  --status-pending: oklch(0.8 0.13 70);
+  --status-pending-subtle: oklch(0.29 0.035 70);
+  --status-pending-border: oklch(0.42 0.06 72);
+  --status-pending-foreground: oklch(0.91 0.055 78);
+
+  --brand: #5c98ff;
+  --sidebar: var(--canvas);
+  --sidebar-foreground: oklch(0.83 0.018 264);
+  --sidebar-accent: oklch(0.285 0.03 269);
+
+  --progress-track: oklch(0.34 0.03 268);
+  --chat-agent: oklch(0.33 0.075 264);
+  --chat-customer: oklch(0.3 0.026 268);
+  --elevation-1: 0 1px 2px oklch(0 0 0 / 30%);
+  --elevation-2: 0 10px 28px -10px oklch(0 0 0 / 55%);
+}
+
+@theme inline {
+  --font-sans: var(--font-ui);
+  --font-heading: var(--font-ui);
+
+  --color-canvas: var(--canvas);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-brand: var(--brand);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-link: var(--link);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-ink-muted: var(--ink-muted);
+
+  --color-status-blocker: var(--status-blocker);
+  --color-status-blocker-subtle: var(--status-blocker-subtle);
+  --color-status-blocker-border: var(--status-blocker-border);
+  --color-status-blocker-foreground: var(--status-blocker-foreground);
+  --color-status-warning: var(--status-warning);
+  --color-status-warning-subtle: var(--status-warning-subtle);
+  --color-status-warning-border: var(--status-warning-border);
+  --color-status-warning-foreground: var(--status-warning-foreground);
+  --color-status-success: var(--status-success);
+  --color-status-success-subtle: var(--status-success-subtle);
+  --color-status-success-border: var(--status-success-border);
+  --color-status-success-foreground: var(--status-success-foreground);
+  --color-status-info: var(--status-info);
+  --color-status-info-subtle: var(--status-info-subtle);
+  --color-status-info-border: var(--status-info-border);
+  --color-status-info-foreground: var(--status-info-foreground);
+  --color-status-pending: var(--status-pending);
+  --color-status-pending-subtle: var(--status-pending-subtle);
+  --color-status-pending-border: var(--status-pending-border);
+  --color-status-pending-foreground: var(--status-pending-foreground);
+
+  --color-progress-track: var(--progress-track);
+  --color-progress-fill: var(--progress-fill);
+  --color-progress-fill-complete: var(--progress-fill-complete);
+
+  --color-art-tint: var(--art-tint);
+  --color-chat-agent: var(--chat-agent);
+  --color-chat-customer: var(--chat-customer);
+  --color-chat-whatsapp: var(--chat-whatsapp);
+  --color-chat-whatsapp-bar: var(--chat-whatsapp-bar);
+  --color-chat-whatsapp-wall: var(--chat-whatsapp-wall);
+  --color-chat-whatsapp-bubble: var(--chat-whatsapp-bubble);
+  --color-chat-telegram: var(--chat-telegram);
+  --color-chat-telegram-bar: var(--chat-telegram-bar);
+  --color-chat-telegram-wall: var(--chat-telegram-wall);
+  --color-chat-telegram-bubble: var(--chat-telegram-bubble);
+  --color-chat-instagram: var(--chat-instagram);
+  --color-chat-messenger: var(--chat-messenger);
+  --color-chat-tiktok: var(--chat-tiktok);
+  --color-chat-line: var(--chat-line);
+  --color-chat-viber: var(--chat-viber);
+  --color-chat-wechat: var(--chat-wechat);
+  --color-chat-generic: var(--chat-generic);
+  --color-chat-email: var(--chat-email);
+  --color-chat-sms: var(--chat-sms);
+  --color-chat-rcs: var(--chat-rcs);
+  --color-chat-calls: var(--chat-calls);
+  --color-chat-webchat: var(--chat-webchat);
+  --color-chat-custom: var(--chat-custom);
+  --color-chat-surface: var(--chat-surface);
+  --color-chat-text: var(--chat-text);
+  --color-chat-meta: var(--chat-meta);
+
+  --spacing-card: var(--space-card);
+  --spacing-page: var(--space-page-x);
+  --spacing-page-md: var(--space-page-x-md);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-control: var(--radius-control);
+  --radius-surface: var(--radius-surface);
+  --radius-panel: var(--radius-panel);
+  --radius-pill: var(--radius-pill);
+
+  --shadow-raised: var(--elevation-1);
+  --shadow-float: var(--elevation-2);
+  --shadow-device: var(--elevation-3);
+  --shadow-button: var(--elevation-button);
+
+  --container-content: var(--measure-content);
+  --container-wide: var(--measure-wide);
+  --container-narrow: var(--measure-narrow);
+
+  --animate-rise: rise 700ms var(--ease-out-expo) both;
+  --animate-pop: pop 420ms var(--ease-out-expo) both;
+  --animate-settle: settle 360ms var(--ease-out-expo) both;
+  --animate-drift: drift 22s ease-in-out infinite alternate;
+  --animate-typing: typing 1.2s ease-in-out infinite;
+
+  @keyframes rise {
+    /* No opacity: text must be readable even if frames are slow. */
+    from { transform: translateY(14px); }
+  }
+  @keyframes pop {
+    from { transform: translateY(8px) scale(0.96); }
+  }
+  @keyframes settle {
+    from { transform: translateY(5px); }
+  }
+  @keyframes drift {
+    to { transform: translate3d(5%, -4%, 0) scale(1.08); }
+  }
+  @keyframes typing {
+    0%, 60%, 100% { opacity: 0.3; transform: none; }
+    30% { opacity: 1; transform: translateY(-2px); }
+  }
+}

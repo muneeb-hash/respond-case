@@ -37,3 +37,10 @@ pnpm-debug.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+*storybook.log
+storybook-static
+
+# AI tooling
+.claude/
+.agents/

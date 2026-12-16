@@ -1,15 +1,22 @@
-import { Geist, Geist_Mono, Inter } from "next/font/google"
+import { Geist_Mono, Inter } from "next/font/google"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
-import { cn } from "@/lib/utils";
+import { SetupProvider } from "@/lib/setup-store"
+import { cn } from "@/lib/utils"
 
-const inter = Inter({subsets:['latin'],variable:'--font-sans'})
+// The opsz axis gives headings Inter's display cut automatically.
+const inter = Inter({ subsets: ["latin"], axes: ["opsz"], variable: "--font-ui" })
 
 const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
 })
+
+export const metadata = {
+  title: "respond.io, redesigned: guided channel setup",
+  description: "Design concept: a clearer first-run and channel connection flow.",
+}
 
 export default function RootLayout({
   children,
@@ -23,7 +30,9 @@ export default function RootLayout({
       className={cn("antialiased", fontMono.variable, "font-sans", inter.variable)}
     >
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <SetupProvider>{children}</SetupProvider>
+        </ThemeProvider>
       </body>
     </html>
   )
