@@ -28,8 +28,10 @@ export interface ChannelDef {
   badge?: string
   estimate: string
   prerequisites: Prerequisite[]
+  /** The written guide for this channel, behind "Read the guide". */
+  guideHref: string
   /** respond.io's own video, taken from its help page. */
-  video: { youtubeId: string; title: string; duration: string; year: number }
+  video: { youtubeId: string; title: string; year: number }
   steps: ChannelStepDef[]
 }
 
@@ -45,12 +47,19 @@ export const channels: Record<ChannelId, ChannelDef> = {
       { id: "login", label: "A Facebook login", hint: "One that can manage your business." },
       { id: "phone", label: "A phone number for the business", hint: "It has to receive a code." },
     ],
-    video: { youtubeId: "rUJY31yKw-M", title: "How to connect WhatsApp to respond.io", duration: "1:09", year: 2023 },
+    guideHref: "https://respond.io/help/whatsapp/whatsapp-api-quick-start",
+    video: { youtubeId: "rUJY31yKw-M", title: "How to connect WhatsApp to respond.io", year: 2023 },
     steps: [
+      {
+        id: "number",
+        title: "Choose your number",
+        description: "What do you have today? Your answer decides the fastest way in.",
+        actionLabel: "Continue",
+      },
       {
         id: "details",
         title: "Check your details",
-        description: "We fill these in for you at Meta, so you do not type them twice.",
+        description: "Meta asks for all of this. Fill it in once and we pass it on.",
         actionLabel: "Save and continue",
       },
       {
@@ -82,7 +91,8 @@ export const channels: Record<ChannelId, ChannelDef> = {
     prerequisites: [
       { id: "account", label: "A Telegram account", hint: "On your phone or desktop." },
     ],
-    video: { youtubeId: "ReoNR1G8gJs", title: "How to connect Telegram to respond.io", duration: "0:42", year: 2023 },
+    guideHref: "https://respond.io/help/telegram",
+    video: { youtubeId: "ReoNR1G8gJs", title: "How to connect Telegram to respond.io", year: 2023 },
     steps: [
       {
         id: "create-bot",

@@ -1,93 +1,94 @@
 "use client"
 
+import { ArrowRightIcon } from "lucide-react"
 import { useRouter } from "next/navigation"
+import { useState } from "react"
 
-import { ChatPeek } from "@/components/chat-peek"
-import { FirstRunPrompt, type FirstRunPromptProps } from "@/components/first-run-prompt"
-import { ProgressRing } from "@/components/progress-ring"
-import { getStepProgress, StepList } from "@/components/step-list"
-import { agentReply } from "@/lib/agent"
-import { useAgentChat } from "@/lib/agent-chat"
+import { InviteForm } from "@/components/path-card"
+import { StepList } from "@/components/step-list"
+import { StepPeek } from "@/components/step-peek"
+import { TryItDialog } from "@/components/try-it-dialog"
+import { Button } from "@/components/ui/button"
 import { channels } from "@/lib/channels"
-import { channelProgress, deriveGuide, guideSections, startedChannel } from "@/lib/guide"
-import { reasons } from "@/lib/onboarding"
+import { deriveSetup, finishedLine, nextStep, startedChannel, type SetupStepId } from "@/lib/guide"
 import { useSetup } from "@/lib/setup-store"
 
-const question = "Hi, are you open on Saturday?"
-
 /**
- * The setup guide. The banner holds the one thing to do next, WhatsApp first.
- * The groups below show everything, and every action in them is quieter than the banner's.
+ * The setup guide: one calm column, four steps, one of them open. The steps
+ * follow one customer, from the app they write in to the teammate who takes
+ * over, so every step uses what the one before it made.
  */
 export function GetStartedScreen() {
   const router = useRouter()
-  const { state } = useSetup()
-  const { setOpen } = useAgentChat()
-  const steps = deriveGuide(state)
-  const progress = getStepProgress(steps)
-  const complete = progress.percent === 100
+  const { state, receiveTestMessage, answerWithoutAgent, chooseTakeover, closeGuide } = useSetup()
+  const [trying, setTrying] = useState(false)
   const first = state.account?.name.split(" ")[0] ?? "there"
-  const agent = state.agent.name || "your AI Agent"
   const live = state.connected[0]
   const started = live ? undefined : startedChannel(state)
-  const channelHref = started ? `/channels/${started}` : "/channels/connect"
+  const next = nextStep(state)
 
-  function next(): FirstRunPromptProps {
-    if (complete)
-      return { title: "Everything is ready", description: `Customers can write to you on ${channels[live].name}.`, primaryLabel: "Go to Home", onPrimary: () => router.push("/home") }
-    if (state.firstMessage)
-      return { title: `One thing left: meet ${agent}`, description: "Ask a question your customers would ask.", primaryLabel: "Ask a question", onPrimary: () => setOpen(true) }
-    if (live)
-      return { title: `${channels[live].name} is connected`, description: "Send a message from your own phone and watch it land in the Inbox.", primaryLabel: "Open Inbox", onPrimary: () => router.push("/inbox") }
-    if (started) {
-      const { done, total } = channelProgress(state, started)
-      return { title: `Finish connecting ${channels[started].name}`, description: `${done} of ${total} steps done. Your place is saved.`, primaryLabel: "Continue", onPrimary: () => router.push(channelHref) }
-    }
-    return {
-      title: "First, connect WhatsApp",
-      // The first reason they gave for chatting with customers.
-      description: (reasons.find((r) => state.profile.reasons.includes(r.id)) ?? reasons[reasons.length - 1]).home,
-      primaryLabel: "Connect WhatsApp",
-      onPrimary: () => router.push("/channels/whatsapp"),
-      secondaryLabel: "Other channels",
-      onSecondary: () => router.push("/channels/connect"),
-    }
+  const lead: Record<SetupStepId, string> = {
+    connect: "Four steps, from your first message to a team that answers it.",
+    "first-message": `${channels[live ?? "whatsapp"].name} is connected. Now see it work.`,
+    agent: "Your first message is in. Now decide who answers the next one.",
+    teammate: "Customers can write and get an answer. Last, the person who takes over.",
   }
 
   function act(id: string) {
-    if (id === "channel") router.push(live ? "/channels/connect" : channelHref)
-    if (id === "test-chat") {
-      if (state.testChatTried) router.push("/test-chat")
-      else setOpen(true)
-    }
-    if (id === "first-message") router.push("/inbox")
+    if (id === "connect") router.push(live ? "/channels/connect" : `/channels/${started ?? "whatsapp"}`)
+    else if (id === "first-message") router.push("/inbox")
+    else if (id === "agent") router.push("/agent")
+    else chooseTakeover(null)
   }
 
+  const steps = deriveSetup(state).map((s) => ({
+    ...s,
+    visual: <StepPeek moment={s.id} channel={live ?? started} />,
+    content: s.id === "teammate" ? <InviteForm onInvite={chooseTakeover} onSkip={() => chooseTakeover("you")} /> : undefined,
+  }))
+
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 p-page pb-24 md:p-page-md md:pb-24">
-      <header className="flex flex-col items-center gap-3 pt-2 pb-2 text-center">
-        <p className="flex items-center gap-2 rounded-pill border bg-card py-1.5 pr-3.5 pl-2 text-sm text-muted-foreground tabular-nums shadow-raised">
-          <ProgressRing value={progress.percent} className="size-4.5" />
-          {progress.done} of {progress.total} done
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-8 p-page pt-10 pb-24 md:p-page-md md:pt-16 md:pb-24">
+      <header className="flex flex-col gap-2">
+        <h1 className="text-2xl font-semibold tracking-tight text-balance">{next ? (state.firstMessage ? `You are live, ${first}` : `Let's get you set up, ${first}`) : `All set, ${first}`}</h1>
+        <p className="text-lg text-muted-foreground text-pretty">
+          {next ? lead[next] : finishedLine(state)}
         </p>
-        <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
-          {complete ? `You are all set, ${first}` : `Let's get started, ${first}`}
-        </h1>
       </header>
-      <FirstRunPrompt {...next()}>
-        <ChatPeek channel={live ?? started ?? "whatsapp"} question={question} answer={agentReply(question, { ...state.agent, tone: "concise" })} />
-      </FirstRunPrompt>
-      {guideSections.map((g) => (
-        <StepList
-          key={g.title}
-          title={g.title}
-          description={g.description}
-          icon={g.icon}
-          steps={steps.filter((s) => g.steps.includes(s.id))}
-          primaryId={null}
-          onAction={act}
-        />
-      ))}
+      <div className="flex animate-rise flex-col gap-4">
+        <StepList steps={steps} onAction={act} onAlternative={(id) => (id === "connect" ? router.push("/channels/connect") : answerWithoutAgent())} />
+        {!next && (
+          <Button
+            size="lg"
+            className="self-start max-sm:min-h-(--target-min) max-sm:w-full"
+            onClick={() => {
+              closeGuide()
+              router.push("/home")
+            }}
+          >
+            Go to Home
+            <ArrowRightIcon data-icon="inline-end" />
+          </Button>
+        )}
+        {!live && (
+          <p className="flex flex-wrap items-center gap-x-1 px-4 text-muted-foreground sm:px-6">
+            {state.testMessage ? "Your test message is in the Inbox." : "Not ready to connect?"}
+            <Button variant="link" className="px-1 max-sm:min-h-(--target-min)" onClick={() => (state.testMessage ? router.push("/inbox") : setTrying(true))}>
+              {state.testMessage ? "Open it" : "Try it with our test number"}
+            </Button>
+          </p>
+        )}
+      </div>
+      <TryItDialog
+        open={trying}
+        onOpenChange={setTrying}
+        // The prototype's code holds plain text, so nobody writes to a stranger.
+        qrValue="Sample code from the respond.io prototype. The real one opens a chat with a shared test number."
+        onArrive={() => {
+          receiveTestMessage()
+          router.push("/inbox")
+        }}
+      />
     </div>
   )
 }

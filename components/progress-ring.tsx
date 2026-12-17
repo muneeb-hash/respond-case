@@ -30,14 +30,11 @@ export function ProgressRing({ value, label, className }: ProgressRingProps) {
         strokeDasharray={length}
         strokeDashoffset={length * (1 - clamped / 100)}
         transform="rotate(-90 10 10)"
-        className={cn(
-          "transition-[stroke-dashoffset,stroke] duration-700 ease-(--ease-out-expo)",
-          complete ? "stroke-progress-fill-complete" : "stroke-progress-fill"
-        )}
+        className="stroke-progress-fill transition-[stroke-dashoffset] duration-700 ease-(--ease-out-expo)"
       />
       {complete && (
         <g>
-          <circle cx="10" cy="10" r="9.25" className="fill-progress-fill-complete" />
+          <circle cx="10" cy="10" r="9.25" className="fill-progress-fill" />
           <path d="m6.4 10.3 2.4 2.4 4.8-5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="stroke-background" />
         </g>
       )}

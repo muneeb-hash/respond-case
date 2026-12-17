@@ -8,10 +8,10 @@
 
 :root {
   /* Surfaces. Canvas is the app background, card is the raised work surface. */
-  --canvas: oklch(0.963 0.009 262);
-  --background: oklch(0.995 0.002 262);
-  --foreground: oklch(0.225 0.04 272);
-  --card: oklch(0.997 0.0015 262);
+  --canvas: oklch(0.972 0.003 262);
+  --background: oklch(0.997 0.001 262);
+  --foreground: oklch(0.215 0.018 268);
+  --card: oklch(0.999 0.0005 262);
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
@@ -22,31 +22,31 @@
   --primary-hover: oklch(0.495 0.215 263);
   --primary-foreground: oklch(0.99 0.004 262);
   --primary-subtle: oklch(0.955 0.024 260);
-  --secondary: oklch(0.945 0.011 262);
-  --secondary-foreground: oklch(0.3 0.04 270);
-  --muted: oklch(0.968 0.007 262);
-  --muted-foreground: oklch(0.495 0.028 268);
-  --accent: oklch(0.95 0.012 262);
+  --secondary: oklch(0.954 0.004 262);
+  --secondary-foreground: oklch(0.29 0.018 268);
+  --muted: oklch(0.973 0.003 262);
+  --muted-foreground: oklch(0.49 0.014 266);
+  --accent: oklch(0.954 0.004 262);
   --accent-foreground: var(--foreground);
   --destructive: oklch(0.53 0.2 24);
-  --border: oklch(0.912 0.012 264);
-  --input: oklch(0.87 0.016 264);
+  --border: oklch(0.918 0.005 264);
+  --input: oklch(0.872 0.007 264);
   /* Primary as text. Separate from the fill, because dark surfaces need a lighter blue. */
   --link: var(--primary);
   --ring: oklch(0.62 0.19 260);
 
   /* The frame: top bar and sidebar share one quiet surface, the page is the raised one. */
-  --sidebar: oklch(0.977 0.006 262);
-  --sidebar-foreground: oklch(0.37 0.035 268);
+  --sidebar: oklch(0.975 0.003 262);
+  --sidebar-foreground: oklch(0.37 0.015 268);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: oklch(0.932 0.011 262);
+  --sidebar-accent: oklch(0.935 0.005 262);
   --sidebar-accent-foreground: var(--foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
 
   /* Ink: the dark brand surface */
-  --ink: oklch(0.215 0.055 275);
+  --ink: oklch(0.22 0.022 270);
   --ink-foreground: oklch(0.97 0.008 262);
   --ink-muted: oklch(0.78 0.035 265);
 
@@ -79,7 +79,6 @@
   /* Progress */
   --progress-track: oklch(0.915 0.014 262);
   --progress-fill: var(--primary);
-  --progress-fill-complete: var(--status-success);
   --progress-height: 0.375rem;
   --progress-height-lg: 0.5rem;
 
@@ -121,21 +120,19 @@
   --chat-text: oklch(0.24 0.02 265);
   --chat-meta: oklch(0.5 0.02 265);
 
-  /* Illustrated people */
-  --skin-1: oklch(0.87 0.055 62);
-  --skin-2: oklch(0.74 0.085 56);
-  --skin-3: oklch(0.56 0.08 48);
-  --skin-4: oklch(0.42 0.06 44);
-  --hair-1: oklch(0.24 0.02 50);
-  --hair-2: oklch(0.42 0.075 48);
-  --hair-3: oklch(0.76 0.11 78);
-  --hair-4: oklch(0.55 0.14 36);
-  --wash-1: oklch(0.88 0.07 240);
-  --wash-2: oklch(0.89 0.08 62);
-  --wash-3: oklch(0.89 0.07 160);
-  --wash-4: oklch(0.87 0.07 18);
+  /* People: initials on quiet colours */
+  --tint-1: oklch(0.925 0.03 255);
+  --tint-1-text: oklch(0.42 0.09 258);
+  --tint-2: oklch(0.93 0.035 70);
+  --tint-2-text: oklch(0.43 0.075 60);
+  --tint-3: oklch(0.925 0.035 160);
+  --tint-3-text: oklch(0.4 0.07 160);
+  --tint-4: oklch(0.925 0.03 15);
+  --tint-4-text: oklch(0.43 0.09 15);
+  --tint-5: oklch(0.925 0.03 300);
+  --tint-5-text: oklch(0.43 0.09 300);
 
-  /* Spacing (4px base) */
+  /* Spacing. --space-1 is the unit every spacing utility multiplies: p-4 is four of it, 16px. */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -148,52 +145,76 @@
   --space-page-x: var(--space-4);
   --space-page-x-md: var(--space-8);
 
-  /* Radius */
-  --radius: 0.625rem;
-  --radius-control: 0.625rem;
-  --radius-surface: 1rem;
-  --radius-panel: 1.25rem;
-  --radius-pill: 9999px;
+  /*
+   * Type. Five sizes run the product: meta, interface, reading, section title,
+   * page title. The sixth is for sign-up, Get started and creating an agent. Nothing sits between them.
+   */
+  --type-meta: 0.75rem;
+  --type-ui: 0.8125rem;
+  --type-body: 0.875rem;
+  --type-section: 1rem;
+  --type-page: 1.25rem;
+  --type-display: 1.75rem;
+  /* Tiny print inside the pictured phone. Never for real text. */
+  --type-mock: 0.625rem;
 
-  /* Elevation: tinted, tight, two levels plus the device */
-  --elevation-1: 0 1px 2px oklch(0.3 0.06 270 / 7%);
-  --elevation-2: 0 1px 2px oklch(0.3 0.06 270 / 6%), 0 10px 28px -10px oklch(0.3 0.08 270 / 16%);
-  --elevation-3: 0 2px 6px oklch(0.2 0.08 270 / 10%), 0 30px 60px -20px oklch(0.2 0.1 270 / 38%);
-  --elevation-button: inset 0 1px 0 oklch(1 0 0 / 18%), 0 1px 2px oklch(0.35 0.16 262 / 35%);
+  /* Radius. Three corners: small parts, controls, surfaces. */
+  --radius: 0.5rem;
+  --radius-small: 0.375rem;
+  --radius-control: var(--radius);
+  --radius-surface: 0.75rem;
+  --radius-pill: 9999px;
+  /* The pictured phone only. */
+  --radius-device: 2.6rem;
+  --radius-device-screen: 2.1rem;
+
+  /* Elevation. Cards lie flat with a line around them. Only what floats casts a shadow. */
+  --elevation-1: 0 1px 1.5px oklch(0.3 0.03 270 / 5%);
+  --elevation-2: 0 1px 2px oklch(0.3 0.03 270 / 6%), 0 8px 24px -8px oklch(0.3 0.03 270 / 16%);
+  --elevation-3: 0 2px 6px oklch(0.2 0.04 270 / 8%), 0 24px 48px -20px oklch(0.2 0.05 270 / 28%);
+  --elevation-button: 0 1px 1.5px oklch(0.35 0.12 262 / 22%);
 
   /* Motion */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Touch target and measures */
   --target-min: 2.75rem;
-  --topbar-height: 3.5rem;
-  --nav-width: 14.5rem;
+  --topbar-height: 3rem;
+  --nav-width: 13.75rem;
   --measure-content: 46rem;
   --measure-wide: 72rem;
-  /* Channel setup keeps one height, so nothing jumps between steps. */
-  --setup-height: 33.5rem;
+  /* The task card in channel setup: room for the longest step, then whatever the window has left, so the page fits one screen. */
+  --setup-height: clamp(29.5rem, 100svh - 17.5rem, 35rem);
   /* The same on phones, where fields stack. */
-  --setup-height-phone: 38rem;
+  --setup-height-phone: 41rem;
   --questions-height: 32rem;
   --measure-narrow: 25rem;
+  /* Line lengths: a sentence beside a picture, a short prompt, a headline. */
+  --measure-line: 46ch;
+  --measure-prompt: 24ch;
+  --measure-headline: 16ch;
+  /* Chat panels, and the side column in channel setup. */
+  --chat-panel-height: 34rem;
+  --chat-panel-height-max: 42rem;
+  --notes-width: 14rem;
 }
 
 .dark {
-  --canvas: oklch(0.175 0.022 270);
-  --background: oklch(0.215 0.024 270);
+  --canvas: oklch(0.17 0.008 270);
+  --background: oklch(0.205 0.009 270);
   --foreground: oklch(0.95 0.008 262);
-  --card: oklch(0.225 0.025 270);
+  --card: oklch(0.215 0.01 270);
   --primary: oklch(0.555 0.205 260);
   --primary-hover: oklch(0.66 0.18 259);
   --primary-subtle: oklch(0.3 0.07 264);
-  --secondary: oklch(0.3 0.028 268);
+  --secondary: oklch(0.285 0.012 268);
   --secondary-foreground: oklch(0.94 0.008 262);
-  --muted: oklch(0.265 0.026 269);
-  --muted-foreground: oklch(0.74 0.024 264);
-  --accent: oklch(0.3 0.03 268);
+  --muted: oklch(0.25 0.011 269);
+  --muted-foreground: oklch(0.73 0.012 264);
+  --accent: oklch(0.285 0.012 268);
   --destructive: oklch(0.7 0.17 22);
-  --border: oklch(0.325 0.028 268);
-  --input: oklch(0.4 0.032 268);
+  --border: oklch(0.3 0.012 268);
+  --input: oklch(0.385 0.015 268);
   --link: oklch(0.73 0.14 258);
   --ring: oklch(0.68 0.16 258);
 
@@ -221,11 +242,22 @@
   --brand: #5c98ff;
   --sidebar: var(--canvas);
   --sidebar-foreground: oklch(0.83 0.018 264);
-  --sidebar-accent: oklch(0.285 0.03 269);
+  --sidebar-accent: oklch(0.265 0.012 269);
+
+  --tint-1: oklch(0.36 0.05 255);
+  --tint-1-text: oklch(0.9 0.035 255);
+  --tint-2: oklch(0.36 0.045 70);
+  --tint-2-text: oklch(0.9 0.04 75);
+  --tint-3: oklch(0.36 0.045 160);
+  --tint-3-text: oklch(0.9 0.04 160);
+  --tint-4: oklch(0.36 0.05 15);
+  --tint-4-text: oklch(0.9 0.035 15);
+  --tint-5: oklch(0.36 0.05 300);
+  --tint-5-text: oklch(0.9 0.035 300);
 
   --progress-track: oklch(0.34 0.03 268);
   --chat-agent: oklch(0.33 0.075 264);
-  --chat-customer: oklch(0.3 0.026 268);
+  --chat-customer: oklch(0.285 0.012 268);
   --elevation-1: 0 1px 2px oklch(0 0 0 / 30%);
   --elevation-2: 0 10px 28px -10px oklch(0 0 0 / 55%);
 }
@@ -292,7 +324,6 @@
 
   --color-progress-track: var(--progress-track);
   --color-progress-fill: var(--progress-fill);
-  --color-progress-fill-complete: var(--progress-fill-complete);
 
   --color-art-tint: var(--art-tint);
   --color-chat-agent: var(--chat-agent);
@@ -322,19 +353,41 @@
   --color-chat-text: var(--chat-text);
   --color-chat-meta: var(--chat-meta);
 
+  --spacing: var(--space-1);
   --spacing-card: var(--space-card);
   --spacing-page: var(--space-page-x);
   --spacing-page-md: var(--space-page-x-md);
 
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+  /* shadcn's names land on the same three corners, so new components fit in. */
+  --radius-sm: var(--radius-small);
+  --radius-md: var(--radius-small);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-xl: var(--radius-surface);
+  --radius-2xl: var(--radius-surface);
   --radius-control: var(--radius-control);
   --radius-surface: var(--radius-surface);
-  --radius-panel: var(--radius-panel);
   --radius-pill: var(--radius-pill);
+  --radius-device: var(--radius-device);
+  --radius-device-screen: var(--radius-device-screen);
 
+  --text-*: initial;
+  --text-mock: var(--type-mock);
+  --text-xs: var(--type-meta);
+  --text-xs--line-height: 1rem;
+  --text-sm: var(--type-ui);
+  --text-sm--line-height: 1.25rem;
+  --text-base: var(--type-body);
+  --text-base--line-height: 1.375rem;
+  --text-lg: var(--type-section);
+  --text-lg--line-height: 1.5rem;
+  --text-xl: var(--type-page);
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: var(--type-display);
+  --text-2xl--line-height: 2.125rem;
+
+  --shadow-sm: var(--elevation-1);
+  --shadow-md: var(--elevation-2);
+  --shadow-lg: var(--elevation-2);
   --shadow-raised: var(--elevation-1);
   --shadow-float: var(--elevation-2);
   --shadow-device: var(--elevation-3);
@@ -343,6 +396,9 @@
   --container-content: var(--measure-content);
   --container-wide: var(--measure-wide);
   --container-narrow: var(--measure-narrow);
+  --container-line: var(--measure-line);
+  --container-prompt: var(--measure-prompt);
+  --container-headline: var(--measure-headline);
 
   --animate-rise: rise 700ms var(--ease-out-expo) both;
   --animate-pop: pop 420ms var(--ease-out-expo) both;

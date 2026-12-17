@@ -118,12 +118,12 @@ export function WelcomeScreen() {
     <div className="grid min-h-svh bg-background lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
       <main className="flex flex-col gap-6 px-page pt-6 pb-2 md:px-page-md">
         <Logo />
-        <form onSubmit={submit} noValidate className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 lg:pt-[2vh]">
+        <form onSubmit={submit} noValidate className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 lg:pt-4">
           <StepOverview steps={steps} label="Account setup steps" />
           {/* Holds the tallest step, so an extra field never pushes the buttons. */}
           <div key={step} className="flex min-h-(--questions-height) animate-rise flex-col gap-6">
             <div className="flex flex-col gap-2">
-              <h1 ref={heading} tabIndex={-1} className="text-3xl leading-tight font-semibold tracking-tight outline-none">
+              <h1 ref={heading} tabIndex={-1} className="text-2xl leading-tight font-semibold tracking-tight outline-none">
                 {q.title}
               </h1>
               <p className="text-muted-foreground">{q.text}</p>
@@ -267,8 +267,8 @@ export function WelcomeScreen() {
           </div>
         </form>
       </main>
-      <aside className="sticky top-3 m-3 hidden h-[calc(100svh-(--spacing(6)))] items-center justify-center overflow-hidden rounded-panel p-10 lg:flex">
-        <Artwork tone="dawn" />
+      <aside className="sticky top-3 m-3 hidden h-[calc(100svh-(--spacing(6)))] items-center justify-center overflow-hidden rounded-surface p-10 lg:flex">
+        <Artwork />
         <WorkspacePreview
           // Fills in when a step is finished, not on every click, so nothing flickers beside the form.
           company={step > 0 ? company : ""}

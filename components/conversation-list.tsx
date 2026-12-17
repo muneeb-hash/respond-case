@@ -1,55 +1,89 @@
 "use client"
 
-import { SearchIcon } from "lucide-react"
-import { useState } from "react"
+import { Clock3Icon, SearchIcon } from "lucide-react"
+import { Fragment, useState, type ReactNode } from "react"
 
-import { PersonAvatar } from "@/components/person-avatar"
-import { Badge } from "@/components/ui/badge"
+import { AgentAvatar, PersonAvatar } from "@/components/person-avatar"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import type { Conversation } from "@/lib/inbox-data"
 import { cn } from "@/lib/utils"
 
-type Filter = "all" | "unread" | "you"
+const filters = [
+  { id: "all", label: "All", test: () => true, empty: "No conversations yet." },
+  { id: "you", label: "Yours", test: (c: Conversation) => c.assignee === "you", empty: "Nothing needs you right now." },
+  { id: "unassigned", label: "Unassigned", test: (c: Conversation) => !c.assignee, empty: "Everything has an owner." },
+]
 
-/** One conversation: who, on which channel, the last words, and whether it needs a person. */
-export function ConversationRow({ conversation, selected = false, onSelect }: { conversation: Conversation; selected?: boolean; onSelect: (id: string) => void }) {
-  const last = [...conversation.messages].reverse().find((m) => m.from !== "event")
+/** Who answers, small enough to sit at the end of a row. */
+function AssigneeMark({ assignee, you }: { assignee?: string; you: string }) {
+  if (!assignee) return <span className="shrink-0 text-xs text-muted-foreground">Unassigned</span>
+  return (
+    <span className="shrink-0">
+      {assignee === "agent" ? (
+        <AgentAvatar size="sm" className="size-4" />
+      ) : (
+        <PersonAvatar name={assignee === "you" ? you : assignee} size="xs" />
+      )}
+      <span className="sr-only">Answered by {assignee === "agent" ? "the AI Agent" : assignee}</span>
+    </span>
+  )
+}
+
+/** One conversation in two lines: who and when, then the last words and who answers. */
+export function ConversationRow({
+  conversation: c,
+  selected = false,
+  you = "You",
+  onSelect,
+}: {
+  conversation: Conversation
+  selected?: boolean
+  /** Your own name, for your initials on the conversations you answer. */
+  you?: string
+  onSelect: (id: string) => void
+}) {
+  // An open conversation is a read one.
+  const unread = selected ? 0 : c.unread
+  const last = [...c.messages].reverse().find((m) => m.from !== "event")
   return (
     <button
       type="button"
       aria-current={selected ? "true" : undefined}
-      onClick={() => onSelect(conversation.id)}
+      onClick={() => onSelect(c.id)}
       className={cn(
-        "flex w-full items-start gap-3 rounded-surface p-3 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+        "flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset",
         selected ? "bg-primary-subtle" : "hover:bg-muted"
       )}
     >
-      <PersonAvatar person={conversation.person} channel={conversation.channel} />
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="flex items-baseline justify-between gap-2">
-          <span className={cn("truncate text-sm", conversation.unread ? "font-semibold" : "font-medium")}>{conversation.name}</span>
-          <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{conversation.time}</span>
+      <PersonAvatar name={c.name} channel={c.channel} />
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="flex items-center gap-2">
+          <span className={cn("min-w-0 flex-1 truncate text-sm", unread ? "font-semibold" : "font-medium")}>{c.name}</span>
+          {c.waiting ? (
+            <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-status-warning-foreground tabular-nums">
+              <Clock3Icon aria-hidden className="size-3" />
+              <span className="sr-only">Waiting for </span>
+              {c.time}
+            </span>
+          ) : (
+            <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{c.time}</span>
+          )}
         </span>
-        <span className="flex items-center justify-between gap-2">
-          <span className={cn("truncate text-sm", conversation.unread ? "text-foreground" : "text-muted-foreground")}>
-            {last && last.from !== "customer" && (last.from === "agent" ? "AI: " : "You: ")}
+        <span className="flex items-center gap-2">
+          <span dir="auto" className={cn("min-w-0 flex-1 truncate text-left text-sm", unread ? "text-foreground" : "text-muted-foreground")}>
+            {last?.from === "teammate" && `${c.assignee === "you" || !c.assignee ? "You" : c.assignee.split(" ")[0]}: `}
             {last?.text}
           </span>
-          {conversation.unread > 0 && (
-            <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-pill bg-primary px-1.5 text-xs font-semibold text-primary-foreground tabular-nums">
-              {conversation.unread}
+          {unread > 0 && (
+            <span className="grid h-4 min-w-4 shrink-0 place-items-center rounded-pill bg-primary px-1 text-xs leading-none font-semibold text-primary-foreground tabular-nums">
+              {unread}
               <span className="sr-only"> unread</span>
             </span>
           )}
+          <AssigneeMark assignee={c.assignee} you={you} />
         </span>
-        {(conversation.sample || conversation.handler === "you") && (
-          <span className="flex gap-1.5 pt-1">
-            {conversation.handler === "you" && <Badge className="bg-status-warning-subtle text-status-warning-foreground">Needs you</Badge>}
-            {conversation.sample && <Badge variant="outline">Sample</Badge>}
-          </span>
-        )}
       </span>
     </button>
   )
@@ -59,58 +93,73 @@ export interface ConversationListProps {
   conversations: Conversation[]
   selectedId?: string
   onSelect: (id: string) => void
+  /** The page title, next to the search. */
+  title?: string
+  you?: string
+  /** Sits beside the one "Sample conversations" label, e.g. a way to connect a channel. */
+  sampleAction?: ReactNode
   loading?: boolean
   className?: string
 }
 
-export function ConversationList({ conversations, selectedId, onSelect, loading = false, className }: ConversationListProps) {
-  const [filter, setFilter] = useState<Filter>("all")
+/** Search, three filters with counts, and the rows. Samples are labelled once, above the first of them. */
+export function ConversationList({ conversations, selectedId, onSelect, title = "Inbox", you, sampleAction, loading = false, className }: ConversationListProps) {
+  const [filter, setFilter] = useState("all")
   const [query, setQuery] = useState("")
-  const shown = conversations.filter(
-    (c) =>
-      (filter === "all" || (filter === "unread" ? c.unread > 0 : c.handler === "you")) &&
-      c.name.toLowerCase().includes(query.trim().toLowerCase())
-  )
+  const active = filters.find((f) => f.id === filter) ?? filters[0]
+  const shown = conversations.filter((c) => active.test(c) && c.name.toLowerCase().includes(query.trim().toLowerCase()))
+  const firstSample = shown.find((c) => c.sample)?.id
   return (
     <div data-slot="conversation-list" className={cn("flex min-h-0 flex-col", className)}>
-      <div className="flex flex-col gap-3 p-4 pb-3">
-        <InputGroup className="h-10">
-          <InputGroupInput aria-label="Search conversations" placeholder="Search" value={query} onChange={(e) => setQuery(e.target.value)} />
+      <div className="flex h-12 shrink-0 items-center gap-4 border-b px-4">
+        <h1 className="text-lg font-semibold tracking-tight">{title}</h1>
+        <InputGroup className="ml-auto h-8 max-w-44 max-sm:h-10">
+          <InputGroupInput className="text-sm" aria-label="Search conversations" placeholder="Search" value={query} onChange={(e) => setQuery(e.target.value)} />
           <InputGroupAddon>
             <SearchIcon />
           </InputGroupAddon>
         </InputGroup>
-        <ToggleGroup
-          aria-label="Filter conversations"
-          spacing={1}
-          value={[filter]}
-          onValueChange={(v) => setFilter((v[0] as Filter) ?? "all")}
-        >
-          <ToggleGroupItem value="all">All</ToggleGroupItem>
-          <ToggleGroupItem value="unread">Unread</ToggleGroupItem>
-          <ToggleGroupItem value="you">Needs you</ToggleGroupItem>
-        </ToggleGroup>
       </div>
-      <ul className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2 pb-3" aria-label="Conversations" aria-busy={loading}>
+      <ToggleGroup
+        aria-label="Filter conversations"
+        spacing={1}
+        value={[filter]}
+        onValueChange={(v) => setFilter(v[0] ?? "all")}
+        className="shrink-0 px-2 py-1.5"
+      >
+        {filters.map((f) => (
+          <ToggleGroupItem key={f.id} value={f.id} size="sm" className="max-sm:h-10">
+            {f.label}
+            <span className="font-normal text-muted-foreground tabular-nums">{conversations.filter(f.test).length}</span>
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+      <ul className="flex min-h-0 flex-1 flex-col overflow-y-auto border-t" aria-label="Conversations" aria-busy={loading}>
         {loading
-          ? [0, 1, 2, 3].map((i) => (
-              <li key={i} className="flex gap-3 p-3">
-                <Skeleton className="size-10 rounded-pill" />
-                <span className="flex flex-1 flex-col gap-2 pt-1">
-                  <Skeleton className="h-3.5 w-1/2" />
-                  <Skeleton className="h-3 w-5/6" />
+          ? [0, 1, 2, 3, 4, 5].map((i) => (
+              <li key={i} className="flex items-center gap-3 border-b border-border/60 px-4 py-2.5">
+                <Skeleton className="size-8 rounded-pill" />
+                <span className="flex h-10 flex-1 flex-col justify-center gap-2.5">
+                  <Skeleton className="h-2.5 w-1/2" />
+                  <Skeleton className="h-2.5 w-5/6" />
                 </span>
               </li>
             ))
           : shown.map((c) => (
-              <li key={c.id}>
-                <ConversationRow conversation={c} selected={c.id === selectedId} onSelect={onSelect} />
-              </li>
+              <Fragment key={c.id}>
+                {c.id === firstSample && (
+                  <li className="flex min-h-9 items-center justify-between gap-2 border-b border-border/60 bg-muted px-4 text-xs text-muted-foreground">
+                    Sample conversations
+                    {sampleAction}
+                  </li>
+                )}
+                <li className="border-b border-border/60">
+                  <ConversationRow conversation={c} selected={c.id === selectedId} you={you} onSelect={onSelect} />
+                </li>
+              </Fragment>
             ))}
         {!loading && shown.length === 0 && (
-          <li className="px-3 py-10 text-center text-sm text-muted-foreground">
-            {query ? `Nobody called “${query}” here.` : filter === "you" ? "Nothing needs you right now." : "You are all caught up."}
-          </li>
+          <li className="px-4 py-10 text-center text-sm text-muted-foreground">{query ? `Nobody called “${query}” here.` : active.empty}</li>
         )}
       </ul>
     </div>

@@ -4,6 +4,17 @@
 @import "../tokens/tokens.css";
 
 @custom-variant dark (&:is(.dark *));
+/* A window with space to spare. Channel setup opens up here and stays compact below, so it always fits one screen. */
+@custom-variant roomy (@media (min-width: 80rem) and (min-height: 47.5rem));
+
+/* Phones zoom the page into any field smaller than 16px. */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: var(--type-section) !important;
+  }
+}
 
 @layer base {
   * {
@@ -13,7 +24,7 @@
     @apply font-sans;
   }
   body {
-    @apply bg-canvas text-foreground;
+    @apply bg-canvas text-base text-foreground;
     font-feature-settings: "cv11", "ss01";
   }
   button:not(:disabled),

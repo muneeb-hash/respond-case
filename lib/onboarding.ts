@@ -16,10 +16,13 @@ export interface Profile {
   phoneCode: string
   phone: string
   heardFrom: string
+  /** The last two are asked during WhatsApp setup, because Meta wants them. */
+  legalName: string
+  officialAddress: string
 }
 
 export const emptyProfile: Profile = {
-  website: "", industry: null, otherIndustry: "", size: null, customers: null, reasons: [], otherReason: "", role: "", phoneCode: "+60", phone: "", heardFrom: "",
+  website: "", industry: null, otherIndustry: "", size: null, customers: null, reasons: [], otherReason: "", role: "", phoneCode: "+60", phone: "", heardFrom: "", legalName: "", officialAddress: "",
 }
 
 /** Same ranges as the live trial. */

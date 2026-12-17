@@ -1,6 +1,6 @@
 "use client"
 
-import { CircleDashedIcon, CircleMinusIcon, ExternalLinkIcon, HourglassIcon, type LucideIcon } from "lucide-react"
+import { ArrowRightIcon, ExternalLinkIcon, HourglassIcon, MinusIcon } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { ProgressRing } from "@/components/progress-ring"
@@ -15,8 +15,6 @@ export interface Step {
   title: string
   description?: ReactNode
   status: StepStatus
-  /** A small picture of what the step is about, e.g. channel logos. Sits before the button. */
-  visual?: ReactNode
   /** The step happens outside this product, so it cannot be detected automatically. */
   external?: boolean
   /** Name of the outside place, e.g. "Meta" or "Telegram". */
@@ -25,6 +23,12 @@ export interface Step {
   blockedReason?: string
   /** Primary action on the active step. */
   actionLabel?: string
+  /** A small picture of what the step gives you, shown while it is open. Hidden on phones. */
+  visual?: ReactNode
+  /** Does the step right here, e.g. a short form. Takes the place of the buttons. */
+  content?: ReactNode
+  /** A second way to do the same step. Always quieter than the action. */
+  alternative?: ReactNode
   /** Quiet action once the step is done, e.g. "Manage". */
   doneActionLabel?: string
   /** Rough time, e.g. "2 min". */
@@ -37,18 +41,9 @@ export interface Step {
 
 export interface StepListProps {
   steps: Step[]
-  title?: string
-  /** One line under the title: what these steps are for. */
-  description?: string
-  icon?: LucideIcon
-  /** Replaces the default "n of m done". */
-  summary?: string
-  /**
-   * The step with the filled button. Defaults to the first open one.
-   * Pass null when something else on the page already holds the main action.
-   */
-  primaryId?: string | null
   onAction?: (stepId: string) => void
+  /** The quiet choice beside the main button, e.g. "Use another channel". */
+  onAlternative?: (stepId: string) => void
   /** Manual fallback for steps the product cannot detect. Rendered for external steps that are in progress. */
   onMarkComplete?: (stepId: string) => void
   onSkip?: (stepId: string) => void
@@ -79,127 +74,96 @@ const statusLabel: Record<StepStatus, string> = {
 }
 
 /** Every state has its own shape, so none relies on colour alone. */
-function StatusMarker({ step }: { step: Step }) {
-  if (step.status === "done") return <ProgressRing value={100} className="size-6" />
-  if (step.status === "in-progress" && step.progress) return <ProgressRing value={step.progress * 100} className="size-6" />
-  const Icon = { blocked: HourglassIcon, skipped: CircleMinusIcon, "in-progress": CircleDashedIcon, "not-started": CircleDashedIcon }[step.status]
+function StatusMarker({ step, number, current }: { step: Step; number: number; current: boolean }) {
+  if (step.status === "done") return <ProgressRing value={100} className="size-7" />
+  if (step.status === "in-progress" && step.progress) return <ProgressRing value={step.progress * 100} className="size-7" />
+  const Icon = step.status === "blocked" ? HourglassIcon : step.status === "skipped" ? MinusIcon : undefined
   return (
-    <Icon
+    <span
       aria-hidden
       className={cn(
-        "size-6 shrink-0",
-        step.status === "blocked" ? "p-0.5 text-status-pending" : step.status === "in-progress" ? "text-foreground" : "text-muted-foreground/70"
+        "grid size-7 shrink-0 place-items-center rounded-pill border text-sm font-semibold tabular-nums",
+        current ? "border-primary bg-primary text-primary-foreground" : step.status === "blocked" ? "border-status-pending-border text-status-pending-foreground" : "border-input text-muted-foreground"
       )}
-    />
+    >
+      {Icon ? <Icon className="size-3.5" /> : number}
+    </span>
   )
 }
 
-/** A group of steps: what they are for on the left, one row per step on the right. */
-export function StepList({
-  steps,
-  title,
-  description,
-  icon: Icon,
-  summary,
-  primaryId,
-  onAction,
-  onMarkComplete,
-  onSkip,
-  className,
-}: StepListProps) {
-  const progress = getStepProgress(steps)
-  const complete = progress.total > 0 && progress.done === progress.total
-  // Under a list title steps are h3. Without one they follow the page title directly.
-  const StepHeading = title ? "h3" : "h2"
-  const filled = primaryId === undefined ? steps.find((s) => s.status === "in-progress")?.id : primaryId
-  const touch = "min-h-(--target-min) sm:min-h-0"
+/**
+ * Steps as one path from top to bottom. Only the current step is open: it holds
+ * its explanation, a small picture and the one filled button, or the form
+ * itself. The others are a single line, so the page never asks for two things
+ * at once.
+ */
+export function StepList({ steps, onAction, onAlternative, onMarkComplete, onSkip, className }: StepListProps) {
+  const currentId = steps.find((s) => s.status === "in-progress")?.id
+  const touch = "max-sm:min-h-(--target-min)"
   return (
-    <section
-      data-slot="step-list"
-      className={cn("@container rounded-panel border bg-card p-5 text-card-foreground shadow-raised sm:p-6", className)}
-    >
-      <div className={cn("grid gap-5", title && "@3xl:grid-cols-[minmax(0,2fr)_minmax(0,3.4fr)] @3xl:gap-8")}>
-        {title && (
-          <header className="flex flex-col items-start gap-2.5">
-            <h2 className="flex items-center gap-2.5 font-semibold">
-              {Icon && <Icon aria-hidden className="size-5 text-muted-foreground" />}
-              {title}
-            </h2>
-            {description && <p className="max-w-[44ch] text-sm leading-relaxed text-muted-foreground">{description}</p>}
-            <Badge variant="secondary" className={cn("h-6 px-2.5 tabular-nums", complete && "bg-status-success-subtle text-status-success-foreground")}>
-              {summary ?? `${progress.done} of ${progress.total} done`}
-            </Badge>
-          </header>
-        )}
-
-        <ol className="flex flex-col gap-3">
-          {steps.map((step) => {
-            const active = step.status === "in-progress"
-            const quiet = step.status === "skipped" || step.status === "not-started"
-            const note = step.status === "done" ? step.result : step.status === "blocked" ? step.blockedReason : step.status === "skipped" ? undefined : step.description
-            const manual = active && step.external && onMarkComplete
-            const buttons = (active && (step.actionLabel || onSkip)) || (step.status === "done" && step.doneActionLabel)
-            return (
-              <li
-                key={step.id}
-                data-status={step.status}
-                aria-current={step.id === filled ? "step" : undefined}
-                className="flex min-h-17 flex-wrap items-center gap-x-4 gap-y-3 rounded-surface border px-4 py-3 transition-colors duration-300"
-              >
-                <StatusMarker step={step} />
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                    <StepHeading className={cn("text-sm leading-6 font-semibold", quiet && "text-muted-foreground")}>{step.title}</StepHeading>
-                    <span className="sr-only">{statusLabel[step.status]}</span>
-                    {step.status === "skipped" && <Badge variant="secondary">Skipped</Badge>}
-                    {step.external && active && (
-                      <Badge variant="secondary">
-                        <ExternalLinkIcon data-icon="inline-start" />
-                        In {step.externalWith ?? "another app"}
-                      </Badge>
-                    )}
-                    {step.estimate && (active || step.status === "not-started") && (
-                      <span className="text-sm text-muted-foreground">{step.estimate}</span>
-                    )}
-                  </div>
-                  {note && (
-                    <p className={cn("text-sm leading-snug", step.status === "blocked" ? "text-status-pending-foreground" : "text-muted-foreground")}>{note}</p>
+    <ol data-slot="step-list" className={cn("flex flex-col divide-y rounded-surface border bg-card", className)}>
+      {steps.map((step, i) => {
+        const current = step.id === currentId
+        const note = current ? step.description : step.status === "done" ? step.result : step.status === "blocked" ? step.blockedReason : undefined
+        // Finished, skipped and half-open steps stay reachable, quietly.
+        const quiet = step.status === "done" ? step.doneActionLabel : step.status === "skipped" || (step.status === "in-progress" && !current) ? step.actionLabel : undefined
+        return (
+          <li key={step.id} data-status={step.status} aria-current={current ? "step" : undefined} className={cn("flex gap-4 px-4 sm:px-6", current ? "py-6" : "items-center py-4")}>
+            <StatusMarker step={step} number={i + 1} current={current} />
+            <div className="flex min-w-0 flex-1 items-center gap-2 md:gap-8">
+              <div className="flex min-w-0 flex-1 flex-col">
+                <div className={cn("flex min-h-7 flex-wrap items-center gap-x-2.5", !current && "sm:min-h-0")}>
+                  <h2 className={cn(current ? "text-lg font-semibold tracking-tight" : "text-base font-medium", !current && step.status !== "done" && "text-muted-foreground")}>{step.title}</h2>
+                  <span className="sr-only">{statusLabel[step.status]}</span>
+                  {step.status === "skipped" && <Badge variant="secondary">Skipped</Badge>}
+                  {step.external && current && (
+                    <Badge variant="secondary">
+                      <ExternalLinkIcon data-icon="inline-start" />
+                      In {step.externalWith ?? "another app"}
+                    </Badge>
                   )}
+                  {step.estimate && step.status !== "done" && step.status !== "skipped" && <span className="text-sm text-muted-foreground">{step.estimate}</span>}
                 </div>
-                {step.visual && (
-                  <div aria-hidden className="hidden shrink-0 items-center @md:flex">
-                    {step.visual}
-                  </div>
+                {note && (
+                  <p className={cn("text-pretty", current ? "mt-1 max-w-line text-base leading-relaxed" : "text-sm", step.status === "blocked" ? "text-status-pending-foreground" : "text-muted-foreground")}>{note}</p>
                 )}
-                {buttons && (
-                  <div className={cn("flex flex-col gap-2 pl-10 @md:flex-row @md:items-center @md:pl-0", manual || onSkip ? "w-full @md:pl-10" : "w-full @md:w-auto")}>
-                    {active && step.actionLabel && (
-                      <Button size="sm" variant={step.id === filled ? "default" : "outline"} className={touch} onClick={() => onAction?.(step.id)}>
+                {current && (
+                  <div className="mt-5 flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+                    {step.content}
+                    {!step.content && step.actionLabel && (
+                      <Button size="lg" className={touch} onClick={() => onAction?.(step.id)}>
                         {step.actionLabel}
+                        <ArrowRightIcon data-icon="inline-end" />
                       </Button>
                     )}
-                    {manual && (
-                      <Button size="sm" variant="outline" className={touch} onClick={() => onMarkComplete(step.id)}>
+                    {step.external && onMarkComplete && (
+                      <Button variant="outline" size="lg" className={touch} onClick={() => onMarkComplete(step.id)}>
                         I finished this in {step.externalWith ?? "the other app"}
                       </Button>
                     )}
-                    {active && onSkip && (
-                      <Button size="sm" variant="ghost" className={touch} onClick={() => onSkip(step.id)}>
-                        Skip for now
+                    {step.alternative && onAlternative && (
+                      <Button variant="ghost" size="lg" className={touch} onClick={() => onAlternative(step.id)}>
+                        {step.alternative}
                       </Button>
                     )}
-                    {step.status === "done" && step.doneActionLabel && (
-                      <Button size="sm" variant="ghost" className={touch} onClick={() => onAction?.(step.id)}>
-                        {step.doneActionLabel}
+                    {onSkip && (
+                      <Button variant="ghost" size="lg" className={touch} onClick={() => onSkip(step.id)}>
+                        Skip for now
                       </Button>
                     )}
                   </div>
                 )}
-              </li>
-            )
-          })}
-        </ol>
-      </div>
-    </section>
+              </div>
+              {current && step.visual && <div className="max-md:hidden">{step.visual}</div>}
+              {quiet && (
+                <Button variant="ghost" className={cn("-my-1 shrink-0 text-muted-foreground", touch)} onClick={() => onAction?.(step.id)}>
+                  {quiet}
+                </Button>
+              )}
+            </div>
+          </li>
+        )
+      })}
+    </ol>
   )
 }

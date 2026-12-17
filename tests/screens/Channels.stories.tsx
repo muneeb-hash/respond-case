@@ -7,7 +7,19 @@ import { screenParams, seed, Shell, whatsappStates } from "./seed"
 
 const meta = preview.meta({ component: ChannelPicker, parameters: screenParams("/channels/connect"), decorators: [(Story) => <Shell><Story /></Shell>] })
 
-export const FirstVisit = meta.story({ beforeEach: () => seed() })
+export const FirstVisit = meta.story({
+  beforeEach: () => seed(),
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole("button", { name: "Back to Get started" })).toHaveAttribute("href", "/get-started")
+  },
+})
+/** Once the guide is over, the page above this one is Home. */
+export const AfterTheGuide = meta.story({
+  beforeEach: () => seed({ ...whatsappStates.connected, guideClosed: true }),
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole("button", { name: "Back to Home" })).toHaveAttribute("href", "/home")
+  },
+})
 export const SetupStarted = meta.story({ beforeEach: () => seed({ ...whatsappStates.atMeta }) })
 export const Connected = meta.story({ beforeEach: () => seed({ ...whatsappStates.connected }) })
 export const Searched = meta.story({
@@ -25,5 +37,11 @@ export const NoMatch = meta.story({
     await expect(canvas.getByRole("button", { name: "Show all channels" })).toBeVisible()
   },
 })
-export const ChannelNotBuilt = meta.story({ render: () => <ChannelOutlineScreen channel="instagram" />, beforeEach: () => seed() })
+export const ChannelNotBuilt = meta.story({
+  render: () => <ChannelOutlineScreen channel="instagram" />,
+  beforeEach: () => seed(),
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole("button", { name: "Back to Channels" })).toHaveAttribute("href", "/channels/connect")
+  },
+})
 export const Mobile = meta.story({ beforeEach: () => seed(), globals: { viewport: { value: "mobile", isRotated: false } } })

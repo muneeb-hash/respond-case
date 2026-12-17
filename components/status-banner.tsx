@@ -74,7 +74,7 @@ export function StatusBanner({
         {children && <div className="text-sm leading-relaxed">{children}</div>}
         {actionLabel && (
           <div className="pt-2.5">
-            <Button variant="outline" size="sm" onClick={onAction} className="text-foreground">
+            <Button variant="outline" onClick={onAction} className="text-foreground">
               {actionLabel}
             </Button>
           </div>
@@ -83,7 +83,7 @@ export function StatusBanner({
       {onDismiss && (
         <Button
           variant="ghost"
-          size="icon-sm"
+          size="icon"
           aria-label="Dismiss"
           onClick={onDismiss}
           className="-mt-1 -mr-1 shrink-0"

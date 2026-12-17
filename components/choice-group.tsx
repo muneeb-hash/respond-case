@@ -3,6 +3,7 @@
 import { CheckIcon } from "lucide-react"
 import { useId, type ReactNode } from "react"
 
+import { FieldError } from "@/components/ui/field"
 import { cn } from "@/lib/utils"
 
 export interface Choice<T extends string = string> {
@@ -23,6 +24,11 @@ export interface ChoiceGroupProps<T extends string = string> {
   multiple?: boolean
   /** Outlines every option, for a question that was skipped. */
   invalid?: boolean
+  /** Says what is missing, under the answers, and outlines them. Pass "" while nothing is wrong, so its line is kept free. */
+  error?: string
+  /** Switches every answer off, e.g. while a form is sending. */
+  disabled?: boolean
+  /** To move focus here: `document.getElementById(id)?.querySelector("input")?.focus()`. */
   id?: string
   /** With `multiple`: how many can be picked. The rest switch off once it is reached. */
   max?: number
@@ -38,7 +44,9 @@ export function ChoiceGroup<T extends string>({
   value,
   onValueChange,
   multiple = false,
-  invalid = false,
+  error,
+  invalid = Boolean(error),
+  disabled = false,
   id,
   max,
   columns = 2,
@@ -47,17 +55,17 @@ export function ChoiceGroup<T extends string>({
   const name = useId()
   const full = multiple && max !== undefined && value.length >= max
   return (
-    <fieldset id={id} data-slot="choice-group" className={cn("min-w-0", className)}>
+    <fieldset id={id} disabled={disabled} aria-describedby={error ? `${name}-error` : undefined} data-slot="choice-group" className={cn("min-w-0", className)}>
       <legend className={cn(hideLegend ? "sr-only" : "pb-3 text-sm font-medium")}>{legend}</legend>
-      <div className={cn("grid gap-2", columns === 3 ? "grid-cols-2 sm:grid-cols-3" : "sm:grid-cols-2")}>
+      <div className={cn("grid", columns === 3 ? "grid-cols-2 gap-2 sm:grid-cols-3" : "gap-2 sm:grid-cols-2 roomy:gap-3")}>
         {options.map((o) => {
           const checked = value.includes(o.value)
-          const off = full && !checked
+          const off = disabled || (full && !checked)
           return (
             <label
               key={o.value}
               className={cn(
-                "relative flex min-h-(--target-min) items-center gap-3 rounded-control bg-card px-3 py-2.5 ring-1 ring-input transition-[background-color,box-shadow]",
+                "relative flex min-h-(--target-min) items-center gap-3 rounded-control bg-card px-3 py-2.5 ring-1 roomy:px-4 ring-input transition-[background-color,box-shadow]",
                 "has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
                 invalid && "ring-destructive",
                 checked && "bg-primary-subtle ring-2 ring-primary",
@@ -92,6 +100,7 @@ export function ChoiceGroup<T extends string>({
           )
         })}
       </div>
+      {error !== undefined && <div className="min-h-5 pt-1.5">{error && <FieldError id={`${name}-error`}>{error}</FieldError>}</div>}
     </fieldset>
   )
 }

@@ -7,12 +7,13 @@ import { useSetup } from "@/lib/setup-store"
 
 const links = [
   { href: "/signup", title: "Sign up", note: "Account, then three short steps.", demo: false },
-  { href: "/get-started", title: "Get started", note: "WhatsApp first, then a guide that only real events can tick." },
+  { href: "/get-started", title: "Get started", note: "One path from WhatsApp to your AI Agent and your team." },
   { href: "/channels/connect", title: "Channels", note: "All 14, with yours at the top." },
-  { href: "/channels/whatsapp", title: "Connect WhatsApp", note: "The main fix: three steps in view, resume, and a clear way back from Meta." },
+  { href: "/channels/whatsapp", title: "Connect WhatsApp", note: "The deepest fix: every step in view, your place saved, and a clear way back from Meta." },
   { href: "/channels/telegram", title: "Connect Telegram", note: "The same parts on the short path." },
-  { href: "/test-chat", title: "AI Agent", note: "Edit it and question it before any channel exists." },
+  { href: "/agent", title: "AI Agent", note: "Start from a template, change it, test it, publish it." },
   { href: "/inbox", title: "Inbox", note: "Before, during and after the first message." },
+  { href: "/team", title: "Invite your team", note: "Task 3: built by an AI tool from the component instructions." },
   { href: "/home", title: "Home", note: "Where people land once setup is over." },
 ]
 

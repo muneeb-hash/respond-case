@@ -4,10 +4,12 @@ import { SearchIcon } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 
+import { BackLink } from "@/components/back-link"
 import { ChannelCard } from "@/components/channel-card"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
+import { useBack } from "@/lib/back"
 import { catalog, channelGroups, isBuilt, type CatalogChannel } from "@/lib/channel-catalog"
 import { channels } from "@/lib/channels"
 import { useSetup } from "@/lib/setup-store"
@@ -16,6 +18,7 @@ import { useSetup } from "@/lib/setup-store"
 export function ChannelPicker() {
   const router = useRouter()
   const { state } = useSetup()
+  const back = useBack()
   const [query, setQuery] = useState("")
 
   const q = query.trim().toLowerCase()
@@ -44,8 +47,9 @@ export function ChannelPicker() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 p-page pb-24 md:p-page-md md:pb-24">
       <div className="flex flex-col gap-5">
+        <BackLink {...back} />
         <div className="flex flex-col gap-1.5">
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Connect a channel</h1>
+          <h1 className="text-xl font-semibold tracking-tight">Connect a channel</h1>
           <p className="max-w-prose text-muted-foreground">Start with one. Every channel lands in the same Inbox.</p>
         </div>
         <InputGroup className="max-w-sm">

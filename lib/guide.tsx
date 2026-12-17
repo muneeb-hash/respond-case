@@ -1,9 +1,5 @@
-import { MessagesSquareIcon, SettingsIcon, type LucideIcon } from "lucide-react"
-
-import { ChannelIcon, type Brand } from "@/components/brand-icons"
-import { AgentAvatar } from "@/components/person-avatar"
+import { ChannelIcon } from "@/components/brand-icons"
 import type { Step } from "@/components/step-list"
-import { catalog } from "@/lib/channel-catalog"
 import { channels, type ChannelId } from "@/lib/channels"
 import type { SetupState } from "@/lib/setup-store"
 
@@ -21,71 +17,89 @@ export function channelProgress(s: SetupState, c: ChannelId) {
   return { done: steps.filter((x) => s.steps[c]?.[x.id] === "done").length, total: steps.length }
 }
 
-function ChannelStack({ brands }: { brands: Brand[] }) {
-  return (
-    <span className="flex -space-x-1">
-      {brands.map((b) => (
-        <ChannelIcon key={b} brand={b} size="sm" className="ring-2 ring-card" />
-      ))}
-    </span>
-  )
+export type SetupStepId = "connect" | "first-message" | "agent" | "teammate"
+
+/** What the business's own agent is called before and after it has a name. */
+export function agentLabel(s: SetupState) {
+  return s.agent?.name.trim() || "Your AI Agent"
 }
 
-export type GuideStepId = "account" | "channel" | "test-chat" | "first-message"
+/** The first step that still needs someone. Nothing once the whole path works. */
+export function nextStep(s: SetupState): SetupStepId | undefined {
+  if (!s.connected.length) return "connect"
+  if (!s.firstMessage) return "first-message"
+  if (!s.replies) return "agent"
+  return s.takeover ? undefined : "teammate"
+}
 
 /**
- * The guide is derived from real events only.
- * There is no "Got it" step: nothing here can be ticked by reading.
+ * Setup is one customer's path: they can write, their message arrives, your AI
+ * Agent answers, a teammate takes over. It starts at zero and moves only when
+ * something really works. An agent or a teammate without a message has nobody to
+ * answer, so that step waits instead of counting.
  */
-export function deriveGuide(s: SetupState): (Step & { id: GuideStepId })[] {
-  const connected = s.connected.length > 0
-  const started = connected ? undefined : startedChannel(s)
+export function deriveSetup(s: SetupState): (Step & { id: SetupStepId })[] {
+  const live = s.connected[0]
+  const started = live ? undefined : startedChannel(s)
+  const name = channels[live ?? started ?? "whatsapp"].name
   const progress = started && channelProgress(s, started)
-
+  const next = nextStep(s)
+  const status = (id: SetupStepId, done: boolean) => (done ? "done" : id === next ? "in-progress" : "not-started")
   return [
     {
-      id: "account",
-      title: "Create your account",
-      result: s.account?.company || s.account?.email,
-      status: s.account ? "done" : "in-progress",
-    },
-    {
-      id: "channel",
-      title: "Connect a channel",
-      description: progress
-        ? `${channels[started!].name}: ${progress.done} of ${progress.total} steps done`
-        : `WhatsApp, Telegram and ${catalog.length - 2} more`,
-      result: s.connected.map((c) => channels[c].name).join(", "),
-      status: connected ? "done" : "in-progress",
+      id: "connect",
+      title: `Connect ${name}`,
+      description: progress ? `${progress.done} of ${progress.total} steps done. Your place is saved.` : "The app your customers already use. We guide you through it, one step at a time.",
+      result: s.connected.length > 1 ? s.connected.map((c) => channels[c].name).join(", ") : live && (s.address[live] ?? "Connected"),
+      status: status("connect", Boolean(live)),
       progress: progress ? progress.done / progress.total : 0,
-      visual: <ChannelStack brands={connected ? s.connected : started ? [started] : ["whatsapp", "telegram", "instagram"]} />,
-      actionLabel: started ? "Continue" : "Choose",
-      doneActionLabel: "Manage",
-    },
-    {
-      id: "test-chat",
-      title: "Ask your AI Agent a question",
-      description: "Works before a channel is connected",
-      result: `${s.agent.name || "Your AI Agent"} answered`,
-      status: s.testChatTried ? "done" : "in-progress",
-      visual: <AgentAvatar size="sm" />,
-      actionLabel: "Open chat",
-      doneActionLabel: "Edit agent",
+      actionLabel: started ? "Continue" : `Connect ${name}`,
+      alternative: (
+        <>
+          <span aria-hidden className="flex gap-1">
+            {(["messenger", "instagram", "telegram"] as const).map((brand) => (
+              <ChannelIcon key={brand} brand={brand} size="xs" />
+            ))}
+          </span>
+          Use another channel
+        </>
+      ),
+      doneActionLabel: "Add another",
     },
     {
       id: "first-message",
       title: "Receive your first message",
-      description: connected ? "Write to your channel from your own phone" : "Opens once a channel is connected",
+      description: "Write to it from your own phone and watch it arrive.",
       result: "It is in your Inbox",
-      status: s.firstMessage ? "done" : connected ? "in-progress" : "not-started",
+      status: status("first-message", s.firstMessage),
       actionLabel: "Open Inbox",
-      doneActionLabel: "Open Inbox",
+    },
+    {
+      id: "agent",
+      title: "Create your AI Agent",
+      description: s.agent ? "Your draft is saved. Finish it and publish." : "It answers your customers first, day and night. Start from a template or build your own.",
+      result: `${agentLabel(s)} answers first`,
+      blockedReason: `${agentLabel(s)} is ready and starts with your first message.`,
+      status: s.replies === "agent" && !s.firstMessage ? "blocked" : s.replies === "team" ? "skipped" : status("agent", s.replies === "agent"),
+      actionLabel: s.agent ? "Continue" : "Create your AI Agent",
+      alternative: "Skip for now",
+      doneActionLabel: "Edit",
+    },
+    {
+      id: "teammate",
+      title: "Invite a teammate",
+      description: s.replies === "agent" ? `${agentLabel(s)} calls them when a customer needs a person. They see the whole chat.` : "They join the same Inbox and see every chat from the start.",
+      result: `Invited ${s.takeover}`,
+      blockedReason: `${s.takeover} is invited. This counts once your first message is in.`,
+      status: s.takeover === "you" ? "skipped" : s.takeover && !s.firstMessage ? "blocked" : status("teammate", Boolean(s.takeover)),
+      actionLabel: "Invite",
     },
   ]
 }
 
-/** How the steps are grouped on the Get started page. */
-export const guideSections: { title: string; description: string; icon: LucideIcon; steps: GuideStepId[] }[] = [
-  { title: "Account setup", description: "Tell us who you are and where your customers write to you.", icon: SettingsIcon, steps: ["account", "channel"] },
-  { title: "First conversation", description: "See an answer come in before your customers do.", icon: MessagesSquareIcon, steps: ["test-chat", "first-message"] },
-]
+/** What works now that the guide is done, in one sentence. */
+export function finishedLine(s: SetupState): string {
+  const alone = !s.takeover || s.takeover === "you"
+  if (s.replies === "agent") return `Customers write, ${agentLabel(s)} answers, and ${alone ? "you take" : "your team takes"} over when needed.`
+  return alone ? "Customers write, and you answer from one Inbox." : "Customers write, and your team answers from one Inbox."
+}

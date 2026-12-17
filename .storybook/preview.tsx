@@ -4,6 +4,7 @@ import { definePreview } from "@storybook/nextjs-vite"
 import { useEffect } from "react"
 
 import "../app/globals.css"
+import { cleanCode } from "./clean-code"
 
 const fontStack =
   'Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif'
@@ -45,6 +46,7 @@ export default definePreview({
   ],
   parameters: {
     layout: "padded",
+    docs: { source: { transform: cleanCode } },
     controls: {
       matchers: { color: /(background|color)$/i, date: /Date$/i },
     },

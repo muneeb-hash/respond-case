@@ -24,10 +24,10 @@ export function StepPanel({ step, children, className }: { step: Step; children?
   }, [step.id])
 
   return (
-    <section key={step.id} data-slot="step-panel" aria-labelledby={`step-${step.id}`} className={cn("flex flex-1 animate-settle flex-col gap-6", className)}>
+    <section key={step.id} data-slot="step-panel" aria-labelledby={`step-${step.id}`} className={cn("flex flex-1 animate-settle flex-col gap-5 roomy:gap-7", className)}>
       <div className="flex flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <h2 ref={heading} tabIndex={-1} id={`step-${step.id}`} className="text-xl font-semibold tracking-tight outline-none">
+          <h2 ref={heading} tabIndex={-1} id={`step-${step.id}`} className="text-lg font-semibold tracking-tight outline-none">
             {step.title}
           </h2>
           {step.external && !waiting && (

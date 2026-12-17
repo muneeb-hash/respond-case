@@ -9,12 +9,12 @@ import { ScreenLinks } from "@/app/screen-links"
 export default function Page() {
   return (
     <main className="grid min-h-svh bg-background lg:grid-cols-2">
-      <div className="relative m-3 flex flex-col justify-between gap-16 overflow-hidden rounded-panel p-8 text-chat-surface sm:p-12">
-        <Artwork tone="dawn" scrim="top" />
+      <div className="relative m-3 flex flex-col justify-between gap-16 overflow-hidden rounded-surface p-8 text-chat-surface sm:p-12">
+        <Artwork scrim />
         <Logo className="relative [&_svg]:text-chat-surface" />
         <div className="relative flex flex-col items-start gap-8 lg:mb-[28vh]">
           <div className="flex flex-col gap-4">
-            <h1 className="max-w-[14ch] text-4xl leading-[1.08] font-semibold tracking-tight sm:text-5xl">From sign-up to first message</h1>
+            <h1 className="max-w-[14ch] text-2xl leading-[1.08] font-semibold tracking-tight">From sign-up to first message</h1>
             <p className="max-w-[44ch] leading-relaxed">
               A design concept for respond.io onboarding. Not an official product. No real accounts are connected.
             </p>

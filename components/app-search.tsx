@@ -48,11 +48,11 @@ export function AppSearch({ groups, onSelect, className }: AppSearchProps) {
         aria-keyshortcuts="Meta+K Control+K"
         onClick={() => setOpen(true)}
         className={cn(
-          "flex size-10 items-center justify-center gap-2.5 rounded-control text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 md:h-9 md:w-full md:justify-start md:border md:border-input md:bg-card md:px-3 md:hover:border-muted-foreground/50",
+          "flex size-10 items-center justify-center gap-2.5 rounded-control text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 md:h-8 md:w-full md:justify-start md:border md:border-input md:bg-card md:px-3 md:hover:border-muted-foreground/50",
           className
         )}
       >
-        <SearchIcon aria-hidden className="size-4.5 md:size-4" />
+        <SearchIcon aria-hidden className="size-4" />
         <span className="max-md:sr-only">Search</span>
         <Kbd aria-hidden className="ml-auto hidden bg-transparent md:inline-flex">{isMac() ? "⌘ K" : "Ctrl K"}</Kbd>
       </button>

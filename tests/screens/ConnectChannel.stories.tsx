@@ -14,10 +14,25 @@ const meta = preview.meta({
 export const FirstStep = meta.story({
   beforeEach: () => seed(),
   play: async ({ canvas, userEvent }) => {
-    const save = await canvas.findByRole("button", { name: "Save and continue" })
+    await userEvent.click(await canvas.findByRole("radio", { name: /WhatsApp Business app/ }))
     await expect(document.querySelector("[data-slot=status-line]")).not.toBeInTheDocument()
-    await userEvent.click(save)
+    await userEvent.click(canvas.getByRole("button", { name: "Continue" }))
+    await userEvent.click(await canvas.findByRole("button", { name: "Save and continue" }))
+    await expect(await canvas.findByText("Enter your number and confirm it in the app")).toBeVisible()
     await expect(await canvas.findByRole("button", { name: "Continue in Meta" })).toBeVisible()
+  },
+})
+export const Details = meta.story({
+  beforeEach: () => seed({ numberKind: "new", channel: "whatsapp", steps: { whatsapp: { number: "done", details: "in-progress" } }, lastStep: { whatsapp: "details" } }),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: "Change number" }))
+    await expect(await canvas.findByRole("radio", { name: /Not on WhatsApp yet/ })).toBeChecked()
+  },
+})
+export const ConnectedWithTestNumber = meta.story({
+  beforeEach: () => seed({ ...whatsappStates.connected, numberKind: "none", address: { whatsapp: "+1 555 010 0199" } }),
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText(/Meta's test number/)).toBeVisible()
   },
 })
 export const ConnectWithMeta = meta.story({ beforeEach: () => seed(whatsappStates.atMeta) })
@@ -30,11 +45,11 @@ export const ClosedMetaEarly = meta.story({
 })
 export const Connected = meta.story({ beforeEach: () => seed(whatsappStates.connected) })
 export const MessageArrived = meta.story({ beforeEach: () => seed({ ...whatsappStates.connected, firstMessage: true }) })
-/** Saved before setup was cut to three steps: it starts again instead of getting stuck. */
+/** Saved before setup asked about the number: it starts again instead of getting stuck. */
 export const SavedByAnOlderVersion = meta.story({
   beforeEach: () => seed({ channel: "whatsapp", steps: { whatsapp: { "meta-account": "done", "add-number": "in-progress" } } }),
   play: async ({ canvas }) => {
-    await expect(await canvas.findByRole("heading", { name: "Check your details" })).toBeVisible()
+    await expect(await canvas.findByRole("heading", { name: "Choose your number" })).toBeVisible()
   },
 })
 
@@ -43,7 +58,7 @@ export const NothingMoves = meta.story({
   beforeEach: () => seed(),
   play: async ({ canvas, userEvent, step }) => {
     const slow = { timeout: 3000 }
-    await canvas.findByRole("heading", { name: "Check your details" })
+    await canvas.findByRole("heading", { name: "Choose your number" })
     const box = () => {
       const { top, height } = document.querySelector("[data-slot=setup-panel]")!.getBoundingClientRect()
       const scroller = document.querySelector("[data-slot=sidebar-inset] .overflow-y-auto")!
@@ -55,6 +70,17 @@ export const NothingMoves = meta.story({
       await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
     }
     const start = box()
+    await step("No answer, then each answer", async () => {
+      await userEvent.click(canvas.getByRole("button", { name: "Continue" }))
+      await expect(box()).toEqual(start)
+      for (const name of [/Personal WhatsApp/, /I have no number/, /Not on WhatsApp yet/, /WhatsApp Business app/]) {
+        await userEvent.click(canvas.getByRole("radio", { name }))
+        await expect(box()).toEqual(start)
+      }
+      await userEvent.click(canvas.getByRole("button", { name: "Continue" }))
+      await canvas.findByRole("heading", { name: "Check your details" })
+      await expect(box()).toEqual(start)
+    })
     await step("Name missing, then filled", async () => {
       await userEvent.clear(canvas.getByLabelText("Business name"))
       await userEvent.click(canvas.getByRole("button", { name: "Save and continue" }))

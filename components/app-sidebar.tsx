@@ -45,18 +45,24 @@ interface NavItem {
   icon: LucideIcon
 }
 
-const groups: NavItem[][] = [
-  [
-    { href: "/home", match: "/home", label: "Home", icon: HomeIcon },
-    { href: "/inbox", match: "/inbox", label: "Inbox", icon: InboxIcon },
-  ],
-  [
-    { href: "/channels/connect", match: "/channels", label: "Channels", icon: MessagesSquareIcon },
-    { href: "/test-chat", match: "/test-chat", label: "AI Agent", icon: BotIcon },
-  ],
+const groups: { label: string; items: NavItem[] }[] = [
+  {
+    label: "Workspace",
+    items: [
+      { href: "/home", match: "/home", label: "Home", icon: HomeIcon },
+      { href: "/inbox", match: "/inbox", label: "Inbox", icon: InboxIcon },
+    ],
+  },
+  {
+    label: "Manage",
+    items: [
+      { href: "/channels/connect", match: "/channels", label: "Channels", icon: MessagesSquareIcon },
+      { href: "/agent", match: "/agent", label: "AI Agent", icon: BotIcon },
+    ],
+  },
 ]
 
-const item = "h-9 gap-3 rounded-control px-2.5 font-medium data-active:font-semibold max-md:h-11 [&_svg]:size-4.5"
+const item = "h-8 gap-2.5 rounded-sm px-2 font-medium max-md:h-11"
 
 export function AppSidebar({ pathname, setup, unreadInbox, channels = [], account }: AppSidebarProps) {
   const { setOpenMobile } = useSidebar()
@@ -67,22 +73,22 @@ export function AppSidebar({ pathname, setup, unreadInbox, channels = [], accoun
       <SidebarHeader className="px-4 pt-5 pb-1 md:hidden">
         <Logo compact />
       </SidebarHeader>
-      <SidebarContent className="gap-3 pt-1">
+      <SidebarContent className="pt-1">
         {/* Folds away when setup is over, so the rest of the menu slides up instead of jumping. */}
         <div
           inert={!setup}
           aria-hidden={!setup || undefined}
           className={cn(
-            "-mb-3 grid shrink-0 transition-[grid-template-rows,opacity,margin] duration-500 ease-(--ease-out-expo)",
-            setup ? "mb-0 grid-rows-[1fr]" : "grid-rows-[0fr] opacity-0"
+            "grid shrink-0 transition-[grid-template-rows,opacity] duration-500 ease-(--ease-out-expo)",
+            setup ? "grid-rows-[1fr]" : "grid-rows-[0fr] opacity-0"
           )}
         >
           <div className="min-h-0 overflow-hidden">
-            <SidebarGroup>
+            <SidebarGroup className="py-1">
               <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton
-                    className={cn(item, "[&_svg]:size-4.5")}
+                    className={item}
                     isActive={isActive("/get-started")}
                     render={<Link href="/get-started" onClick={close} />}
                   >
@@ -100,8 +106,9 @@ export function AppSidebar({ pathname, setup, unreadInbox, channels = [], accoun
             </SidebarGroup>
           </div>
         </div>
-        {groups.map((items) => (
-          <SidebarGroup key={items[0].href}>
+        {groups.map(({ label, items }) => (
+          <SidebarGroup key={label} className="py-1">
+            <SidebarGroupLabel>{label}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu className="gap-0.5">
                 {items.map((n) => (
@@ -111,7 +118,7 @@ export function AppSidebar({ pathname, setup, unreadInbox, channels = [], accoun
                       <span>{n.label}</span>
                     </SidebarMenuButton>
                     {n.href === "/inbox" && unreadInbox ? (
-                      <SidebarMenuBadge className="top-2 bg-primary text-primary-foreground peer-hover/menu-button:text-primary-foreground peer-data-active/menu-button:text-primary-foreground max-md:top-3">
+                      <SidebarMenuBadge className="top-1.5 bg-primary text-primary-foreground peer-hover/menu-button:text-primary-foreground peer-data-active/menu-button:text-primary-foreground max-md:top-3">
                         {unreadInbox}
                       </SidebarMenuBadge>
                     ) : null}
@@ -122,8 +129,8 @@ export function AppSidebar({ pathname, setup, unreadInbox, channels = [], accoun
           </SidebarGroup>
         ))}
         {channels.length > 0 && (
-          <SidebarGroup>
-            <SidebarGroupLabel className="px-2.5">Your channels</SidebarGroupLabel>
+          <SidebarGroup className="py-1">
+            <SidebarGroupLabel>Your channels</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu className="gap-0.5">
                 {channels.map((c) => (

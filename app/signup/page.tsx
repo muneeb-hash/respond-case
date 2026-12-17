@@ -20,7 +20,7 @@ export default function Page() {
         <Logo />
         <div className="mx-auto flex w-full max-w-narrow flex-1 flex-col justify-center gap-8 py-10">
           <div className="flex flex-col gap-2">
-            <h1 className="text-3xl font-semibold tracking-tight">Create your account</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">Create your account</h1>
             <p className="text-muted-foreground">Then three short steps, and you are in.</p>
           </div>
           <SignupForm

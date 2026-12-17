@@ -69,6 +69,7 @@ export function ErrorWithRetry({
         {secondaryLabel && (
           <Button
             variant="outline"
+            disabled={retrying}
             onClick={onSecondary}
             className="min-h-(--target-min) text-foreground sm:min-h-0"
           >

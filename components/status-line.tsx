@@ -34,7 +34,7 @@ export function StatusLine({ tone = "neutral", message, actionLabel, onAction, b
     <div
       data-slot="status-line"
       data-tone={tone}
-      className={cn("flex h-18 shrink-0 items-center gap-3 border-t px-5 transition-colors duration-500 sm:h-14 sm:px-8", surface, className)}
+      className={cn("flex h-18 shrink-0 items-center gap-3 border-t px-5 transition-colors duration-500 sm:h-14 xl:px-8 roomy:px-10", surface, className)}
     >
       <p role="status" className="min-w-0 flex-1 text-sm leading-snug font-medium">
         <span key={message} className="flex animate-settle items-center gap-2.5">
@@ -43,7 +43,7 @@ export function StatusLine({ tone = "neutral", message, actionLabel, onAction, b
         </span>
       </p>
       {actionLabel && (
-        <Button variant="outline" size="sm" className="shrink-0 text-foreground" onClick={onAction} disabled={busy}>
+        <Button variant="outline" className="shrink-0 text-foreground" onClick={onAction} disabled={busy}>
           {actionLabel}
         </Button>
       )}

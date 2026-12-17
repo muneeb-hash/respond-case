@@ -12,14 +12,14 @@ import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 
 /** Every step fills its panel and keeps its buttons on the bottom edge, so they never move. */
-const layout = "flex flex-1 flex-col gap-6"
+const layout = "flex flex-1 flex-col gap-5 roomy:gap-7"
 const actions = "mt-auto flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center"
 /** Wide enough for its busy label, so the button does not change size either. */
-const primary = "sm:min-w-44"
+const primary = "sm:min-w-36"
 
 /** Help and errors share one reserved space under a field. */
-function FieldNote({ error, children }: { error?: string | null; children: ReactNode }) {
-  return <div className="min-h-10">{error ? <FieldError>{error}</FieldError> : <FieldDescription>{children}</FieldDescription>}</div>
+function FieldNote({ error, className, children }: { error?: string | null; className?: string; children: ReactNode }) {
+  return <div className={cn("min-h-10", className)}>{error ? <FieldError>{error}</FieldError> : <FieldDescription>{children}</FieldDescription>}</div>
 }
 
 export interface OutsideStepProps {
@@ -38,7 +38,7 @@ export interface OutsideStepProps {
 export function OutsideStep({ place, tasks, openLabel, onOpen, onDone, opened = false }: OutsideStepProps) {
   return (
     <div data-slot="outside-step" className={layout}>
-      <ol className="flex flex-col gap-3" aria-label={`What you will do in ${place}`}>
+      <ol className="flex flex-col gap-3 roomy:gap-4" aria-label={`What you will do in ${place}`}>
         {tasks.map((t, i) => (
           <li key={t} className="flex items-center gap-3 text-sm">
             <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-pill bg-secondary text-xs font-semibold text-secondary-foreground tabular-nums">
@@ -61,18 +61,26 @@ export function OutsideStep({ place, tasks, openLabel, onOpen, onDone, opened = 
   )
 }
 
-export interface BusinessDetailsFormProps {
+export interface BusinessDetails {
   company: string
   website: string
-  /** What to have at hand for the next step, in one sentence. */
-  next: string
-  onSubmit: (values: { company: string; website: string }) => void
+  /** The registered name, when it differs from the one customers know. */
+  legalName: string
+  officialAddress: string
 }
 
-/** Confirms what sign-up already asked, so Meta's window opens with it filled in. */
-export function BusinessDetailsForm({ company, website, next, onSubmit }: BusinessDetailsFormProps) {
+export interface BusinessDetailsFormProps extends BusinessDetails {
+  onSubmit: (values: BusinessDetails) => void
+  onBack?: () => void
+}
+
+/**
+ * Everything Meta asks about the business, in one place and before its window
+ * opens. Sign-up's answers are already in.
+ */
+export function BusinessDetailsForm({ company, website, legalName, officialAddress, onSubmit, onBack }: BusinessDetailsFormProps) {
   const id = useId()
-  const [v, setV] = useState({ company, website })
+  const [v, setV] = useState<BusinessDetails>({ company, website, legalName, officialAddress })
   const [error, setError] = useState<string | null>(null)
   return (
     <form
@@ -82,10 +90,10 @@ export function BusinessDetailsForm({ company, website, next, onSubmit }: Busine
       onSubmit={(e) => {
         e.preventDefault()
         if (!v.company.trim()) setError("Add your business name.")
-        else onSubmit({ company: v.company.trim(), website: v.website.trim() })
+        else onSubmit({ company: v.company.trim(), website: v.website.trim(), legalName: v.legalName.trim(), officialAddress: v.officialAddress.trim() })
       }}
     >
-      <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
+      <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2 roomy:gap-x-6 roomy:gap-y-7">
         <Field data-invalid={error ? true : undefined}>
           <FieldLabel htmlFor={`${id}-c`}>Business name</FieldLabel>
           <Input
@@ -98,7 +106,7 @@ export function BusinessDetailsForm({ company, website, next, onSubmit }: Busine
               setError(null)
             }}
           />
-          <FieldNote error={error}>Customers see it in WhatsApp.</FieldNote>
+          <FieldNote error={error} className="min-h-5">Customers see it in WhatsApp.</FieldNote>
         </Field>
         <Field>
           <FieldLabel htmlFor={`${id}-w`}>Website</FieldLabel>
@@ -111,12 +119,35 @@ export function BusinessDetailsForm({ company, website, next, onSubmit }: Busine
             value={v.website}
             onChange={(e) => setV({ ...v, website: e.target.value })}
           />
-          <FieldDescription>Meta asks for one that works.</FieldDescription>
+          <FieldDescription>It has to be online.</FieldDescription>
+        </Field>
+        <Field>
+          <FieldLabel htmlFor={`${id}-l`}>Legal company name</FieldLabel>
+          <Input
+            id={`${id}-l`}
+            placeholder="As on your registration papers"
+            value={v.legalName}
+            onChange={(e) => setV({ ...v, legalName: e.target.value })}
+          />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor={`${id}-a`}>Official address</FieldLabel>
+          <Input
+            id={`${id}-a`}
+            autoComplete="street-address"
+            placeholder="Street, city, country"
+            value={v.officialAddress}
+            onChange={(e) => setV({ ...v, officialAddress: e.target.value })}
+          />
         </Field>
       </div>
-      <p className="text-sm text-pretty">{next}</p>
       <div className={actions}>
         <Button type="submit" size="lg" className={primary}>Save and continue</Button>
+        {onBack && (
+          <Button type="button" size="lg" variant="ghost" onClick={onBack}>
+            Change number
+          </Button>
+        )}
       </div>
     </form>
   )
@@ -131,15 +162,13 @@ export interface MetaConnectStepProps {
   onOpen: () => void
   /** Meta said yes and the channel is being linked. */
   busy?: boolean
-  /** Something useful to do instead, shown when there is room. */
-  children?: ReactNode
 }
 
 /** The step that happens in Meta's own window. It says what is in there, and where someone left it. */
-export function MetaConnectStep({ screens, stoppedAt = null, openLabel, onOpen, busy = false, children }: MetaConnectStepProps) {
+export function MetaConnectStep({ screens, stoppedAt = null, openLabel, onOpen, busy = false }: MetaConnectStepProps) {
   return (
     <div data-slot="meta-connect-step" className={layout}>
-      <ol className="flex flex-col gap-3" aria-label="What Meta asks for">
+      <ol className="flex flex-col gap-3 roomy:gap-4" aria-label="What Meta asks for">
         {screens.map((t, i) => {
           const here = i === stoppedAt
           return (
@@ -159,9 +188,8 @@ export function MetaConnectStep({ screens, stoppedAt = null, openLabel, onOpen, 
           )
         })}
       </ol>
-      {children}
       <div className={actions}>
-        <Button size="lg" className="sm:min-w-52" onClick={onOpen} disabled={busy}>
+        <Button size="lg" className="sm:min-w-40" onClick={onOpen} disabled={busy}>
           {busy && <Spinner data-icon="inline-start" />}
           {busy ? "Connecting" : openLabel}
           {!busy && <ArrowUpRightIcon data-icon="inline-end" />}
@@ -314,7 +342,7 @@ export function SendTestStep({ onSend, onSkip, busy = false, preview }: SendTest
       {preview && (
         <figure className="flex flex-col items-start gap-2">
           <figcaption className="text-sm font-medium">{preview.to ? `From ${preview.to}` : "We will send"}</figcaption>
-          <p className="max-w-sm rounded-2xl rounded-bl-md bg-chat-agent px-4 py-2.5 text-sm leading-relaxed">{preview.text}</p>
+          <p className="max-w-sm rounded-xl rounded-bl-sm bg-chat-agent px-3 py-2 text-base">{preview.text}</p>
         </figure>
       )}
       <div className={actions}>

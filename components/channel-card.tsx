@@ -27,14 +27,14 @@ export function ChannelCard({ channel, name, description, badge, progress, conne
   return (
     <article
       data-slot="channel-card"
-      className={cn("flex h-full flex-col gap-3 rounded-panel bg-card p-5 shadow-raised ring-1 ring-border", className)}
+      className={cn("flex h-full flex-col gap-3 rounded-surface bg-card p-4 ring-1 ring-border", className)}
     >
       <div className="flex min-h-11 items-center gap-3">
         <ChannelIcon brand={channel} className="rounded-pill" />
         <h3 className="min-w-0 flex-1 leading-snug font-semibold tracking-tight">{name}</h3>
       </div>
       {/* Two lines for every card, so the buttons line up. */}
-      <p className="min-h-[2lh] text-sm leading-relaxed text-pretty text-muted-foreground">{connected && address ? address : description}</p>
+      <p className="min-h-[2lh] text-sm text-pretty text-muted-foreground">{connected && address ? address : description}</p>
       <div className="mt-auto flex items-center justify-between gap-2">
         <Button variant={progress && !connected ? "default" : "outline"} onClick={onSelect}>
           {verb}

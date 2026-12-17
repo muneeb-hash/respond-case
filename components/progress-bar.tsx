@@ -6,8 +6,6 @@ export interface ProgressBarProps {
   /** Accessible name, e.g. "Channel setup progress" */
   label: string
   size?: "md" | "lg"
-  /** Turns the fill to the success colour when value reaches 100. */
-  completeAtMax?: boolean
   className?: string
 }
 
@@ -16,11 +14,9 @@ export function ProgressBar({
   value,
   label,
   size = "md",
-  completeAtMax = true,
   className,
 }: ProgressBarProps) {
   const clamped = Math.max(0, Math.min(100, Math.round(value)))
-  const complete = completeAtMax && clamped === 100
   return (
     <div
       role="progressbar"
@@ -36,10 +32,7 @@ export function ProgressBar({
       )}
     >
       <div
-        className={cn(
-          "h-full rounded-pill transition-transform duration-700 ease-(--ease-out-expo)",
-          complete ? "bg-progress-fill-complete" : "bg-progress-fill"
-        )}
+        className="h-full rounded-pill bg-progress-fill transition-transform duration-700 ease-(--ease-out-expo)"
         style={{ transform: `translateX(${clamped - 100}%)` }}
       />
     </div>

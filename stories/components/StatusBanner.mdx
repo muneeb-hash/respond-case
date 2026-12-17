@@ -1,0 +1,62 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks"
+
+import { Guide } from "./guide"
+import * as Stories from "./StatusBanner.stories"
+
+<Meta of={Stories} />
+
+# StatusBanner
+
+<Guide of="StatusBanner" part="purpose" />
+
+<Canvas of={Stories.Pending} />
+
+## How to use it
+
+<Guide of="StatusBanner" part="example" />
+
+## Props
+
+<Guide of="StatusBanner" part="props" />
+
+## Rules
+
+<Guide of="StatusBanner" part="rules" />
+
+## States
+
+### Info
+
+Neutral news.
+
+<Canvas of={Stories.Info} />
+
+### Success
+
+It worked, and what happens next.
+
+<Canvas of={Stories.Success} />
+
+### Error
+
+Read out at once by screen readers.
+
+<Canvas of={Stories.ErrorState} />
+
+### With an action
+
+One outlined button.
+
+<Canvas of={Stories.WithAction} />
+
+### With a close button
+
+For news that can be put away.
+
+<Canvas of={Stories.Dismissible} />
+
+### Title only
+
+When one sentence is enough.
+
+<Canvas of={Stories.TitleOnly} />

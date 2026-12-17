@@ -128,7 +128,7 @@ export function SignupForm({ onSubmit, onGoogle, defaultValues, emailError, clas
         <p id={`${id}-missing`} className="sr-only">
           {missing?.text}
         </p>
-        <p className="text-center text-sm text-muted-foreground">14-day free trial. No card needed.</p>
+        <p className="text-center text-sm text-muted-foreground">7-day free trial. No card needed.</p>
       </div>
     </form>
   )

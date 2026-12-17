@@ -1,25 +1,37 @@
-import { AgentAvatar, PersonAvatar, type PersonId } from "@/components/person-avatar"
+import { AgentAvatar, HelperAvatar, PersonAvatar } from "@/components/person-avatar"
 import preview from "../../.storybook/preview"
 
-const people: PersonId[] = ["sofia", "marcus", "aisha", "kenji", "camila", "you"]
+const people = ["Sofia Reyes", "Marcus Bell", "Noor El-Sayed", "陳美玲", "Tobias Lindqvist", "+1 415 555 0119", "Yusuf"]
 const meta = preview.meta({
   component: PersonAvatar,
   tags: ["autodocs"],
-  args: { person: "sofia", size: "lg" },
-  parameters: { docs: { description: { component: "Illustrated people drawn from tokens. No stock photos and no real faces. The badge shows the channel they wrote from." } } },
+  args: { name: "Sofia Reyes", size: "lg" },
+  parameters: { docs: { description: { component: "Initials on one of five quiet colours. The same name always gets the same colour. The badge shows the channel they wrote from." } } },
 })
 
 export const Default = meta.story()
-export const Everyone = meta.story({ render: () => <div className="flex flex-wrap gap-4">{people.map((p) => <PersonAvatar key={p} person={p} size="lg" />)}</div> })
+export const AnyName = meta.story({ render: () => <div className="flex flex-wrap gap-4">{people.map((p) => <PersonAvatar key={p} name={p} size="lg" />)}</div> })
 export const WithChannel = meta.story({
   render: () => (
     <div className="flex gap-4">
-      <PersonAvatar person="sofia" channel="whatsapp" />
-      <PersonAvatar person="marcus" channel="telegram" />
-      <PersonAvatar person="aisha" channel="instagram" />
-      <PersonAvatar person="kenji" channel="messenger" />
+      <PersonAvatar name="Sofia Reyes" channel="whatsapp" />
+      <PersonAvatar name="Marcus Bell" channel="telegram" />
+      <PersonAvatar name="Aisha Rahman" channel="instagram" />
+      <PersonAvatar name="Kenji Mori" channel="messenger" />
     </div>
   ),
 })
-export const Sizes = meta.story({ render: () => <div className="flex items-center gap-4"><PersonAvatar person="camila" size="sm" /><PersonAvatar person="camila" /><PersonAvatar person="camila" size="lg" /></div> })
+export const Sizes = meta.story({
+  render: () => (
+    <div className="flex items-center gap-4">
+      <PersonAvatar name="Camila Duarte" size="xs" />
+      <PersonAvatar name="Camila Duarte" size="sm" />
+      <PersonAvatar name="Camila Duarte" />
+      <PersonAvatar name="Camila Duarte" size="lg" />
+    </div>
+  ),
+})
 export const Agent = meta.story({ name: "AI Agent", render: () => <div className="flex items-center gap-4"><AgentAvatar size="sm" /><AgentAvatar /><AgentAvatar size="lg" /></div> })
+
+/** Ava, respond.io's helper. A different colour and shape from the agents you create. */
+export const Helper = meta.story({ render: () => <div className="flex items-center gap-4"><HelperAvatar size="sm" /><HelperAvatar /><HelperAvatar size="lg" /></div> })

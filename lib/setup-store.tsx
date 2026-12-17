@@ -13,9 +13,13 @@ import {
 
 import type { StepStatus } from "@/components/step-list"
 import { track } from "@/lib/analytics"
-import { defaultAgent, type AgentConfig } from "@/lib/agent"
+import { newAgent, type AgentConfig, type AgentTemplateId } from "@/lib/agent"
 import { channels, type ChannelId } from "@/lib/channels"
 import { emptyProfile, type Profile } from "@/lib/onboarding"
+import type { NumberKind } from "@/lib/whatsapp-number"
+
+/** Who answers a new chat first. */
+export type Replies = "agent" | "team"
 
 export interface Account {
   name: string
@@ -42,10 +46,22 @@ export interface SetupState {
   lastStep: Partial<Record<ChannelId, string>>
   /** The number or bot customers message, as typed during setup. */
   address: Partial<Record<ChannelId, string>>
-  agent: AgentConfig
-  testChatTried: boolean
+  /** The agent this business is creating. It answers customers once `replies` is "agent". */
+  agent: AgentConfig | null
+  /** What the person said about their WhatsApp number. */
+  numberKind: NumberKind | null
+  /** Watched a message arrive through the shared test number, before connecting anything. */
+  testMessage: boolean
   firstMessage: boolean
   connected: ChannelId[]
+  /** Set by publishing an agent, or by choosing to answer without one. */
+  replies: Replies | null
+  /** The agent has answered the first message, so the Inbox plays that only once. */
+  agentAnswered: boolean
+  /** Who steps in when a person is needed: an invited email, or "you". */
+  takeover: string | null
+  /** True once someone says they are finished with the guide. */
+  guideClosed: boolean
 }
 
 const initial: SetupState = {
@@ -58,20 +74,31 @@ const initial: SetupState = {
   metaStop: null,
   lastStep: {},
   address: {},
-  agent: defaultAgent,
-  testChatTried: false,
+  agent: null,
+  numberKind: null,
+  testMessage: false,
   firstMessage: false,
   connected: [],
+  replies: null,
+  agentAnswered: false,
+  takeover: null,
+  guideClosed: false,
 }
 
 const KEY = "respond-case:setup:v2"
 
-/** WhatsApp setup saved before it was cut to three steps starts again, unless it was already connected. */
+/** An agent saved before there were templates is one nobody created, so it goes. */
+function migrateAgent(s: SetupState): SetupState {
+  if (!s.agent || s.agent.template) return s
+  return { ...s, agent: null, replies: s.replies === "agent" ? null : s.replies }
+}
+
+/** WhatsApp setup saved before it asked about the number starts again, unless it was already connected. */
 function migrate(s: SetupState): SetupState {
   const saved = s.steps.whatsapp
-  if (!saved || channels.whatsapp.steps.some((x) => x.id in saved)) return s
+  if (!saved || "number" in saved) return s
   const steps = { ...s.steps }
-  if (s.connected.includes("whatsapp")) steps.whatsapp = { details: "done", "connect-meta": "done", "first-message": "in-progress" }
+  if (s.connected.includes("whatsapp")) steps.whatsapp = { number: "done", details: "done", "connect-meta": "done", "first-message": "in-progress" }
   else delete steps.whatsapp
   return { ...s, steps }
 }
@@ -89,12 +116,24 @@ interface Store {
   chooseChannel: (c: ChannelId) => void
   startChannel: (c: ChannelId) => void
   completeStep: (c: ChannelId, stepId: string, address?: string) => void
+  /** Goes back to an earlier step. The steps after it open again one by one. */
+  reopenStep: (c: ChannelId, stepId: string) => void
+  chooseNumber: (kind: NumberKind) => void
   stopAtMeta: (screen: number | null) => void
+  /** Starts a draft. An agent that is already there is replaced. */
+  startAgent: (template: AgentTemplateId) => void
   updateAgent: (patch: Partial<AgentConfig>) => void
+  /** Puts the agent to work on every new chat, so nobody has to make it the default first. */
+  publishAgent: () => void
+  agentAnswers: () => void
   skipStep: (c: ChannelId, stepId: string) => void
   markExited: (c: ChannelId) => void
-  tryTestChat: () => void
+  receiveTestMessage: () => void
   receiveFirstMessage: () => void
+  answerWithoutAgent: () => void
+  /** Null opens the question again. */
+  chooseTakeover: (who: string | null) => void
+  closeGuide: () => void
   reset: () => void
 }
 
@@ -112,7 +151,7 @@ export function SetupProvider({ children }: { children: ReactNode }) {
         const saved = JSON.parse(raw)
         // Answers saved by an older version may miss newer questions.
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        setState(migrate({ ...initial, ...saved, profile: { ...emptyProfile, ...saved.profile } }))
+        setState(migrateAgent(migrate({ ...initial, ...saved, profile: { ...emptyProfile, ...saved.profile } })))
       }
     } catch {
       /* ignore */
@@ -214,17 +253,31 @@ export function SetupProvider({ children }: { children: ReactNode }) {
             connected: allDone && !s.connected.includes(c) ? [...s.connected, c] : s.connected,
           }
         }),
+      reopenStep: (c, stepId) =>
+        setState((s) => {
+          const ids = channels[c].steps.map((x) => x.id)
+          const before = ids.slice(0, ids.indexOf(stepId))
+          const kept = Object.fromEntries(before.map((id) => [id, s.steps[c]?.[id] ?? "done"]))
+          return { ...s, metaStop: null, steps: { ...s.steps, [c]: { ...kept, [stepId]: "in-progress" } }, lastStep: { ...s.lastStep, [c]: stepId } }
+        }),
+      chooseNumber: (kind) => setState((s) => ({ ...s, numberKind: kind })),
       stopAtMeta: (screen) => setState((s) => ({ ...s, metaStop: screen })),
-      updateAgent: (patch) => setState((s) => ({ ...s, agent: { ...s.agent, ...patch } })),
+      startAgent: (template) => setState((s) => ({ ...s, agent: newAgent(template, s.account?.company || "your business") })),
+      updateAgent: (patch) => setState((s) => (s.agent ? { ...s, agent: { ...s.agent, ...patch } } : s)),
+      publishAgent: () => setState((s) => ({ ...s, replies: "agent" })),
+      agentAnswers: () => setState((s) => ({ ...s, agentAnswered: true })),
       markExited: (c) => {
         const connected = state.connected.includes(c)
         if (!connected && state.steps[c]) track("channel_setup_exited", { channel: c, lastStep: state.lastStep[c] })
       },
-      tryTestChat: () => setState((s) => ({ ...s, testChatTried: true })),
+      receiveTestMessage: () => setState((s) => ({ ...s, testMessage: true })),
       receiveFirstMessage: () => {
         track("first_inbound_message_received")
         setState((s) => ({ ...s, firstMessage: true }))
       },
+      answerWithoutAgent: () => setState((s) => ({ ...s, replies: "team" })),
+      chooseTakeover: (who) => setState((s) => ({ ...s, takeover: who })),
+      closeGuide: () => setState((s) => ({ ...s, guideClosed: true })),
       reset: () => {
         try {
           window.localStorage.removeItem(KEY)

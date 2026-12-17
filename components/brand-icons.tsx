@@ -66,14 +66,11 @@ const tile: Record<Brand, string> = {
   custom: "bg-chat-custom",
 }
 
-/** The channel's colour, for artwork painted in it. */
-export const brandColor = (brand: Brand) => `var(--chat-${brand === "meta" ? "messenger" : brand})`
-
 const sizes = {
-  xs: "size-4.5 [&_svg]:size-2.5",
-  sm: "size-8 [&_svg]:size-4.5",
-  md: "size-11 [&_svg]:size-6",
-  lg: "size-14 [&_svg]:size-8",
+  xs: { tile: "size-4.5", glyph: "size-2.5" },
+  sm: { tile: "size-8", glyph: "size-4.5" },
+  md: { tile: "size-11", glyph: "size-6" },
+  lg: { tile: "size-14", glyph: "size-8" },
 }
 
 /** A channel's logo on its own colour. Size xs is the badge on an avatar. */
@@ -93,11 +90,12 @@ export function ChannelIcon({
         "grid shrink-0 place-items-center text-chat-surface",
         size === "xs" ? "rounded-pill" : "rounded-[28%]",
         tile[brand],
-        sizes[size],
+        sizes[size].tile,
         className
       )}
     >
-      <BrandGlyph brand={brand} />
+      {/* The glyph sets its own size, so a button around it cannot stretch it. */}
+      <BrandGlyph brand={brand} className={sizes[size].glyph} />
     </span>
   )
 }
@@ -115,7 +113,7 @@ export function Logo({ compact = false, className }: { compact?: boolean; classN
         <path d="M40.1363 109.19C37.9335 109.19 35.7308 108.255 34.062 106.319L1.68792 67.0699C-1.04885 63.7992 -0.514849 58.7929 2.75593 56.0561C6.02671 53.3193 11.033 53.8533 13.7698 57.1241L46.1439 96.3735C48.8806 99.6443 48.3466 104.651 45.0758 107.387C43.5406 108.656 41.9386 109.19 40.1363 109.19Z" />
         <path d="M108.088 28.4214C108.489 30.6242 108.088 32.9604 106.42 34.8962L78.9184 68.3383C76.1816 71.6091 71.3756 72.2098 68.038 69.4063C64.7005 66.6028 64.1665 61.8635 66.97 58.5259L94.4713 25.0839C97.2081 21.8131 102.014 21.2123 105.485 24.0159C107.02 25.2841 107.821 26.7526 108.222 28.5549L108.088 28.4214Z" />
       </svg>
-      {!compact && <span className="text-[1.0625rem]">respond.io</span>}
+      {!compact && <span className="text-lg">respond.io</span>}
     </span>
   )
 }

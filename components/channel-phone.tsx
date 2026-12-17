@@ -43,13 +43,13 @@ export function ChannelPhone({
       data-slot="channel-phone"
       aria-label={`Preview: what a customer sees in ${channel === "whatsapp" ? "WhatsApp" : "Telegram"}`}
       className={cn(
-        "relative flex aspect-[9/17.5] w-64 flex-col rounded-[2.6rem] bg-ink p-2 shadow-device",
+        "relative flex aspect-[9/17.5] w-64 flex-col rounded-device bg-ink p-2",
         className
       )}
     >
-      <div className={cn("flex min-h-0 flex-1 flex-col overflow-hidden rounded-[2.1rem] text-chat-text", skin.wall)}>
+      <div className={cn("flex min-h-0 flex-1 flex-col overflow-hidden rounded-device-screen text-chat-text", skin.wall)}>
         <div className={cn("flex flex-col gap-2 px-3 pt-2.5 pb-2.5 text-chat-surface", skin.bar)}>
-          <div aria-hidden className="flex items-center justify-between px-2 text-[0.625rem] font-semibold">
+          <div aria-hidden className="flex items-center justify-between px-2 text-mock font-semibold">
             <span>9:41</span>
             <span className="absolute top-3.5 left-1/2 h-4 w-16 -translate-x-1/2 rounded-pill bg-ink" />
             <span className="flex items-center gap-1 [&_svg]:size-3">
@@ -64,8 +64,8 @@ export function ChannelPhone({
               {businessName.slice(0, 1).toUpperCase()}
             </span>
             <span className="flex min-w-0 flex-col leading-tight">
-              <span className="truncate text-[0.8125rem] font-semibold">{businessName}</span>
-              <span className="truncate text-[0.6875rem]">{address ?? status}</span>
+              <span className="truncate text-xs font-semibold">{businessName}</span>
+              <span className="truncate text-mock">{address ?? status}</span>
             </span>
           </div>
         </div>
@@ -79,7 +79,7 @@ export function ChannelPhone({
               )}
             >
               {m.text}
-              <span aria-hidden className="mt-0.5 flex items-center justify-end gap-0.5 text-[0.5625rem] text-chat-meta">
+              <span aria-hidden className="mt-0.5 flex items-center justify-end gap-0.5 text-mock text-chat-meta">
                 9:41
                 {m.from === "customer" && <CheckCheckIcon className="size-3 text-chat-telegram" />}
               </span>
@@ -88,7 +88,7 @@ export function ChannelPhone({
           {typing && <TypingDots className="self-start rounded-xl rounded-bl-sm bg-chat-surface px-3 py-2.5 shadow-raised" />}
         </div>
         <div aria-hidden className="flex items-center gap-1.5 p-2 pb-4">
-          <span className="flex h-8 flex-1 items-center justify-between rounded-pill bg-chat-surface px-3 text-[0.6875rem] text-chat-meta">
+          <span className="flex h-8 flex-1 items-center justify-between rounded-pill bg-chat-surface px-3 text-mock text-chat-meta">
             Message
             <PaperclipIcon className="size-3" />
           </span>

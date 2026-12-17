@@ -1,11 +1,11 @@
 import type { Brand } from "@/components/brand-icons"
-import { PersonAvatar, type PersonId } from "@/components/person-avatar"
+import { PersonAvatar } from "@/components/person-avatar"
 import { cn } from "@/lib/utils"
 
-const people: { id: PersonId; name: string; channel: Brand }[] = [
-  { id: "sofia", name: "Sofia", channel: "whatsapp" },
-  { id: "marcus", name: "Marcus", channel: "telegram" },
-  { id: "aisha", name: "Aisha", channel: "instagram" },
+const people: { id: string; name: string; channel: Brand }[] = [
+  { id: "sofia", name: "Sofia Reyes", channel: "whatsapp" },
+  { id: "marcus", name: "Marcus Bell", channel: "telegram" },
+  { id: "aisha", name: "Aisha Rahman", channel: "instagram" },
 ]
 
 export interface WorkspacePreviewProps {
@@ -25,7 +25,7 @@ export function WorkspacePreview({ company, questions, member, className }: Work
     <figure
       data-slot="workspace-preview"
       aria-label="Preview of your workspace"
-      className={cn("flex w-full max-w-md flex-col overflow-hidden rounded-panel bg-chat-surface text-chat-text shadow-device", className)}
+      className={cn("flex w-full max-w-md flex-col overflow-hidden rounded-surface bg-chat-surface text-chat-text shadow-device", className)}
     >
       <div className="flex items-center gap-3 p-5">
         <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-control bg-art-tint text-lg font-semibold">
@@ -39,7 +39,7 @@ export function WorkspacePreview({ company, questions, member, className }: Work
       <ul className="flex flex-col border-t border-chat-text/10 p-2">
         {people.map((p, i) => (
           <li key={p.id} className="flex items-center gap-3 rounded-control p-3">
-            <PersonAvatar person={p.id} channel={p.channel} />
+            <PersonAvatar name={p.name} channel={p.channel} />
             <span className="flex min-w-0 flex-1 flex-col leading-snug">
               <span className="text-sm font-semibold">{p.name}</span>
               {questions[i] ? (
@@ -53,7 +53,7 @@ export function WorkspacePreview({ company, questions, member, className }: Work
       </ul>
       {member && (
         <div className="flex items-center gap-3 border-t border-chat-text/10 bg-art-tint px-5 py-3.5">
-          <PersonAvatar person="you" size="sm" />
+          <PersonAvatar name={member.name} size="sm" />
           <span className="flex min-w-0 flex-col text-sm leading-snug">
             <span className="truncate font-semibold">{member.name}</span>
             <span className="truncate">{member.role}</span>

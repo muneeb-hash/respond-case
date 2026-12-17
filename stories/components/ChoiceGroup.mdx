@@ -1,0 +1,68 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks"
+
+import { Guide } from "./guide"
+import * as Stories from "./ChoiceGroup.stories"
+
+<Meta of={Stories} />
+
+# ChoiceGroup
+
+<Guide of="ChoiceGroup" part="purpose" />
+
+<Canvas of={Stories.WithHints} />
+
+## How to use it
+
+<Guide of="ChoiceGroup" part="example" />
+
+## Props
+
+<Guide of="ChoiceGroup" part="props" />
+
+## Rules
+
+<Guide of="ChoiceGroup" part="rules" />
+
+## States
+
+### Nothing picked
+
+No answer is picked for people.
+
+<Canvas of={Stories.NothingPicked} />
+
+### One picked
+
+An outline, a tint and a tick.
+
+<Canvas of={Stories.OnePicked} />
+
+### Several answers
+
+With `multiple`.
+
+<Canvas of={Stories.PickAllThatFit} />
+
+### Limit reached
+
+The other answers switch off until one is removed.
+
+<Canvas of={Stories.LimitReached} />
+
+### Short answers
+
+Three columns.
+
+<Canvas of={Stories.ShortAnswers} />
+
+### Error
+
+Only after someone tried to continue.
+
+<Canvas of={Stories.WithError} />
+
+### Disabled
+
+While the form is sending.
+
+<Canvas of={Stories.Disabled} />

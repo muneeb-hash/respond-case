@@ -1,12 +1,15 @@
-import { CheckIcon, HourglassIcon } from "lucide-react"
+import { HourglassIcon } from "lucide-react"
 
-import type { Step } from "@/components/step-list"
+import type { Step, StepStatus } from "@/components/step-list"
 import { cn } from "@/lib/utils"
+
+/** How full a step's segment is, in percent. */
+const filled: Record<StepStatus, number> = { "not-started": 0, "in-progress": 50, blocked: 50, done: 100, skipped: 100 }
 
 /**
  * The whole setup at a glance, always at the top of the screen. One segment per
- * step: green when done, blue while you are on it. It changes only when you move
- * to another step, never while you answer. This is the only place
+ * step, in one colour: half full while you are on it, full when it is done. It
+ * changes only when you move to another step, never while you answer. This is the only place
  * that lists the steps: the work itself goes in a StepPanel below.
  */
 export function StepOverview({ steps, label, className }: { steps: Step[]; label: string; className?: string }) {
@@ -24,27 +27,20 @@ export function StepOverview({ steps, label, className }: { steps: Step[]; label
             <span className="h-(--progress-height) overflow-hidden rounded-pill bg-progress-track">
               <span
                 className={cn(
-                  "block h-full origin-left rounded-pill transition-transform duration-700 ease-(--ease-out-expo)",
-                  s.status === "done" && "bg-progress-fill-complete",
-                  s.status === "in-progress" && "bg-progress-fill",
-                  s.status === "blocked" && "bg-status-pending",
-                  s.status === "skipped" && "bg-input"
+                  "block h-full rounded-pill transition-transform duration-700 ease-(--ease-out-expo)",
+                  s.status === "blocked" ? "bg-status-pending" : s.status === "skipped" ? "bg-input" : "bg-progress-fill"
                 )}
-                style={{
-                  transform: `scaleX(${s.status === "not-started" ? 0 : 1})`,
-                }}
+                style={{ transform: `translateX(${filled[s.status] - 100}%)` }}
               />
             </span>
             <span
               className={cn(
-                "hidden items-start gap-1 text-xs leading-snug @2xl:flex",
-                // Room for two lines from the start: a tick can wrap a label, and that must not push the page.
-                steps.length > 3 && "min-h-[2lh]",
-                i === currentIndex ? "font-semibold text-foreground" : "text-muted-foreground"
+                // One weight for every state, so a label never wraps differently as steps move on.
+                "hidden items-start gap-1 text-sm leading-snug font-medium transition-colors @2xl:flex",
+                i === currentIndex ? "text-foreground" : "text-muted-foreground"
               )}
             >
-              {s.status === "done" && <CheckIcon aria-hidden className="mt-px size-3.5 shrink-0 text-status-success" strokeWidth={3} />}
-              {s.status === "blocked" && <HourglassIcon aria-hidden className="mt-px size-3.5 shrink-0 text-status-pending" />}
+              {s.status === "blocked" && <HourglassIcon aria-hidden className="mt-0.5 size-3.5 shrink-0 text-status-pending" />}
               <span className="line-clamp-2">{s.title}</span>
               <span className="sr-only">, {s.status.replace("-", " ")}</span>
             </span>

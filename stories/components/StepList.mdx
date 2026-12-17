@@ -1,0 +1,84 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks"
+
+import { Guide, StepType } from "./guide"
+import * as Stories from "./StepList.stories"
+
+<Meta of={Stories} />
+
+# StepList
+
+<Guide of="StepList" part="purpose" />
+
+<Canvas of={Stories.InProgress} />
+
+## How to use it
+
+<Guide of="StepList" part="example" />
+
+## Props
+
+<Guide of="StepList" part="props" />
+
+Every step has this shape:
+
+<StepType />
+
+## Rules
+
+<Guide of="StepList" part="rules" />
+
+## States
+
+### Not started
+
+Nothing is done yet. Every step shows its name and number.
+
+<Canvas of={Stories.NotStarted} />
+
+### Partly done
+
+A step that is a longer task shows how far it got.
+
+<Canvas of={Stories.PartlyDone} />
+
+### Waiting
+
+Says what is being waited for.
+
+<Canvas of={Stories.Blocked} />
+
+### Skipped
+
+Leaves the total and can still be done later.
+
+<Canvas of={Stories.Skipped} />
+
+### Done
+
+Each step shows its result.
+
+<Canvas of={Stories.Done} />
+
+### With a second choice
+
+The quiet choice sits beside the main button.
+
+<Canvas of={Stories.WithAlternative} />
+
+### With a picture
+
+Decorative, and hidden on phones.
+
+<Canvas of={Stories.WithPicture} />
+
+### With a form
+
+One or two fields take the place of the button.
+
+<Canvas of={Stories.FormInsideStep} />
+
+### In another product
+
+For steps we cannot detect by ourselves.
+
+<Canvas of={Stories.OutsideStepWithManualFallback} />

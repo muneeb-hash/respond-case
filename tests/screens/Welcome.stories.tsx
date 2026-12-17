@@ -49,7 +49,7 @@ export const NothingMovesWhileAnswering = meta.story({
       preview: document.querySelector("[data-slot=workspace-preview]")?.textContent,
     })
     const start = look()
-    await expect(start.bar).toEqual(["scaleX(1)", "scaleX(1)", "scaleX(0)"])
+    await expect(start.bar).toEqual(["translateX(0%)", "translateX(-50%)", "translateX(-100%)"])
     await userEvent.click(canvas.getByRole("radio", { name: "Both" }))
     for (const box of canvas.getAllByRole("checkbox")) {
       await userEvent.click(box)

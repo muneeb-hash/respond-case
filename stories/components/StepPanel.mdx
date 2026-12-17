@@ -1,0 +1,54 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks"
+
+import { Guide, StepType } from "./guide"
+import * as Stories from "./StepPanel.stories"
+
+<Meta of={Stories} />
+
+# StepPanel
+
+<Guide of="StepPanel" part="purpose" />
+
+<Canvas of={Stories.WithForm} />
+
+## How to use it
+
+<Guide of="StepPanel" part="example" />
+
+## Props
+
+<Guide of="StepPanel" part="props" />
+
+Every step has this shape:
+
+<StepType />
+
+## Rules
+
+<Guide of="StepPanel" part="rules" />
+
+## States
+
+### In its frame
+
+SetupPanel keeps the same size from step to step.
+
+<Canvas of={Stories.InSetupPanel} />
+
+### In another product
+
+A badge names the product, and the list says what happens there.
+
+<Canvas of={Stories.InAnotherProduct} />
+
+### Waiting
+
+Says what is being waited for.
+
+<Canvas of={Stories.Waiting} />
+
+### Text only
+
+A step with nothing to fill in.
+
+<Canvas of={Stories.TextOnly} />

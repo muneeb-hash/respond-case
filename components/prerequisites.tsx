@@ -1,6 +1,4 @@
-import { ArrowRightIcon } from "lucide-react"
-
-import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 
 export interface Prerequisite {
   id: string
@@ -9,24 +7,21 @@ export interface Prerequisite {
 }
 
 /**
- * What to have to hand before step one. Plain information with nothing to tick:
- * the steps above are the only thing that fills in.
+ * What to have to hand for the step beside it. Plain information with nothing
+ * to tick: the steps at the top are the only thing that fills in.
  */
-export function Prerequisites({ items, onStart, startLabel = "Start setup" }: { items: Prerequisite[]; onStart?: () => void; startLabel?: string }) {
+export function Prerequisites({ items, title = "Have ready", className }: { items: Prerequisite[]; title?: string; className?: string }) {
   return (
-    <div data-slot="prerequisites" className="flex flex-1 flex-col gap-6">
-      <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2 sm:gap-y-6">
+    <section data-slot="prerequisites" aria-label={title} className={cn("flex flex-col gap-3 text-sm", className)}>
+      <h2 className="font-semibold">{title}</h2>
+      <ul className="flex flex-col gap-4">
         {items.map((item) => (
-          <div key={item.id} className="flex flex-col gap-0.5">
-            <dt className="text-sm leading-6 font-medium">{item.label}</dt>
-            {item.hint && <dd className="text-sm text-muted-foreground">{item.hint}</dd>}
-          </div>
+          <li key={item.id} className="flex flex-col gap-0.5 text-pretty">
+            <span>{item.label}</span>
+            {item.hint && <span className="text-muted-foreground">{item.hint}</span>}
+          </li>
         ))}
-      </dl>
-      <Button size="lg" onClick={onStart} className="mt-auto self-stretch sm:self-start">
-        {startLabel}
-        <ArrowRightIcon data-icon="inline-end" />
-      </Button>
-    </div>
+      </ul>
+    </section>
   )
 }

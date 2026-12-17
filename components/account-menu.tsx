@@ -2,6 +2,7 @@
 
 import { ChevronsUpDownIcon, CircleHelpIcon, MoonIcon, SunIcon } from "lucide-react"
 
+import { initials } from "@/components/person-avatar"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,12 +27,6 @@ export interface AccountMenuProps {
   className?: string
 }
 
-/** Two letters for the business: "Tide & Clay" is TC. */
-export function initials(name: string) {
-  const words = name.match(/[\p{L}\p{N}]+/gu) ?? []
-  return ((words[0]?.[0] ?? "") + (words[1]?.[0] ?? words[0]?.[1] ?? "")).toUpperCase()
-}
-
 /** Which business this is, at the foot of the sidebar. It opens the person, the theme and help. */
 export function AccountMenu({ workspace, userName, userEmail, trialDaysLeft, theme, onThemeChange, helpHref, className }: AccountMenuProps) {
   return (
@@ -43,7 +38,7 @@ export function AccountMenu({ workspace, userName, userEmail, trialDaysLeft, the
           className
         )}
       >
-        <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-pill bg-ink text-[0.6875rem] font-semibold text-ink-foreground dark:ring-1 dark:ring-border">
+        <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-pill bg-ink text-xs font-semibold text-ink-foreground dark:ring-1 dark:ring-border">
           {initials(workspace)}
         </span>
         <span className="flex min-w-0 flex-1 flex-col leading-tight">

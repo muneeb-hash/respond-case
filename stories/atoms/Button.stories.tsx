@@ -28,20 +28,17 @@ export const Variants: Story = {
 }
 export const OnArtwork: Story = {
   render: () => (
-    <div className="relative flex gap-3 overflow-hidden rounded-panel p-10">
-      <Artwork tone="horizon" scrim="left" />
+    <div className="relative flex gap-3 overflow-hidden rounded-surface p-10">
+      <Artwork scrim />
       <Button variant="inverse" className="relative">Connect a channel</Button>
-      <Button variant="inverse-ghost" className="relative">Try the AI Agent first</Button>
     </div>
   ),
 }
 export const Sizes: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-3">
-      <Button size="xs">Extra small</Button>
-      <Button size="sm">Small</Button>
-      <Button>Default</Button>
-      <Button size="lg">Large</Button>
+      <Button>Default, 28px</Button>
+      <Button size="lg">Large, 32px</Button>
       <Button size="icon" aria-label="Add"><PlusIcon /></Button>
     </div>
   ),

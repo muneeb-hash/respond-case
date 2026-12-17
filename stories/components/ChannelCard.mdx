@@ -1,0 +1,56 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks"
+
+import { Guide } from "./guide"
+import * as Stories from "./ChannelCard.stories"
+
+<Meta of={Stories} />
+
+# ChannelCard
+
+<Guide of="ChannelCard" part="purpose" />
+
+<Canvas of={Stories.Available} />
+
+## How to use it
+
+<Guide of="ChannelCard" part="example" />
+
+## Props
+
+<Guide of="ChannelCard" part="props" />
+
+## Rules
+
+<Guide of="ChannelCard" part="rules" />
+
+## States
+
+### With a badge
+
+A reason to pick this one. Use it on one card only.
+
+<Canvas of={Stories.WithBadge} />
+
+### In progress
+
+The button becomes "Continue".
+
+<Canvas of={Stories.InProgress} />
+
+### Connected
+
+The address replaces the description.
+
+<Canvas of={Stories.Connected} />
+
+### Long text
+
+The card keeps its shape.
+
+<Canvas of={Stories.LongText} />
+
+### In a list
+
+Any number of channels lines up.
+
+<Canvas of={Stories.EveryChannel} />

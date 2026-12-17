@@ -1,0 +1,66 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks"
+
+import { Guide, StepType } from "./guide"
+import * as Stories from "./StepOverview.stories"
+
+<Meta of={Stories} />
+
+# StepOverview
+
+<Guide of="StepOverview" part="purpose" />
+
+<Canvas of={Stories.SecondStep} />
+
+## How to use it
+
+<Guide of="StepOverview" part="example" />
+
+## Props
+
+<Guide of="StepOverview" part="props" />
+
+Every step has this shape:
+
+<StepType />
+
+## Rules
+
+<Guide of="StepOverview" part="rules" />
+
+## States
+
+### Not started
+
+All segments are empty.
+
+<Canvas of={Stories.NotStarted} />
+
+### In progress
+
+The current segment is half full and its name is darker.
+
+<Canvas of={Stories.FirstStep} />
+
+### Four steps
+
+One done, one in progress, two to go.
+
+<Canvas of={Stories.FourSteps} />
+
+### Waiting
+
+Half full in amber, with an hourglass.
+
+<Canvas of={Stories.Waiting} />
+
+### Skipped
+
+Grey, because it does not count.
+
+<Canvas of={Stories.WithSkippedStep} />
+
+### Done
+
+All segments are full, in the same colour.
+
+<Canvas of={Stories.Complete} />

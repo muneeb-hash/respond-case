@@ -1,27 +1,27 @@
 "use client"
 
-import { BotIcon, HomeIcon, InboxIcon, ListChecksIcon, MessagesSquareIcon, SlidersHorizontalIcon } from "lucide-react"
+import { BotIcon, HomeIcon, InboxIcon, ListChecksIcon, MessagesSquareIcon } from "lucide-react"
 import { useTheme } from "next-themes"
-import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react"
+import { useEffect, type CSSProperties, type ReactNode } from "react"
 
 import { AccountMenu } from "@/components/account-menu"
-import { AgentChatPanel } from "@/components/agent-chat-panel"
-import { AgentLauncher } from "@/components/agent-launcher"
 import { AppSearch } from "@/components/app-search"
 import { AppSidebar, type SidebarChannel } from "@/components/app-sidebar"
 import { AppTopbar } from "@/components/app-topbar"
 import { ChannelIcon } from "@/components/brand-icons"
+import { ChatPanel } from "@/components/chat-panel"
 import { DemoControls } from "@/components/demo-controls"
+import { HelpLauncher } from "@/components/help-launcher"
+import { HelperAvatar } from "@/components/person-avatar"
 import { getStepProgress } from "@/components/step-list"
-import { Button } from "@/components/ui/button"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
-import { AgentChatProvider, useAgentChat } from "@/lib/agent-chat"
+import { avaStarters } from "@/lib/ava"
+import { BackProvider } from "@/lib/back"
 import { catalog } from "@/lib/channel-catalog"
 import { channels, type ChannelId } from "@/lib/channels"
-import { deriveGuide } from "@/lib/guide"
-import { starterQuestions } from "@/lib/onboarding"
+import { deriveSetup } from "@/lib/guide"
+import { HelpChatProvider, useHelpChat } from "@/lib/help-chat"
 import { useSetup, type Account } from "@/lib/setup-store"
 import { cn } from "@/lib/utils"
 
@@ -32,41 +32,32 @@ const pages = [
   { id: "/home", label: "Home", icon: <HomeIcon /> },
   { id: "/inbox", label: "Inbox", icon: <InboxIcon />, keywords: ["messages", "conversations", "chats"] },
   { id: "/channels/connect", label: "Channels", icon: <MessagesSquareIcon />, keywords: ["connect"] },
-  { id: "/test-chat", label: "AI Agent", icon: <BotIcon />, keywords: ["bot", "test chat"] },
+  { id: "/agent", label: "AI Agent", icon: <BotIcon />, keywords: ["bot", "template", "test chat"] },
 ]
 
-/** How long the full ring stays before "Get started" folds away. */
-const celebration = 2600
-
 /** These screens have their own message box in the bottom corner, so the floating button would cover it. */
-const withoutLauncher = ["/inbox", "/test-chat"]
+const withoutLauncher = ["/inbox", "/agent"]
 
-function FloatingAgent({ className }: { className?: string }) {
+function FloatingHelp({ pathname, className }: { pathname: string; className?: string }) {
   const { state } = useSetup()
-  const { messages, typing, ask, clear, open, setOpen } = useAgentChat()
+  const { messages, typing, ask, clear, open, setOpen } = useHelpChat()
   return (
-    <AgentLauncher agentName={state.agent.name} open={open} onOpenChange={setOpen} className={cn("absolute right-4 bottom-4 z-20 md:right-6 md:bottom-6", className)}>
-      <AgentChatPanel
-        agentName={state.agent.name}
+    <HelpLauncher open={open} onOpenChange={setOpen} className={cn("absolute right-4 bottom-4 z-20 md:right-6 md:bottom-6", className)}>
+      <ChatPanel
+        agentName="Ava"
+        avatar={(size) => <HelperAvatar size={size} />}
+        title="Ask Ava"
+        description="Help from respond.io"
+        prompt="Stuck on something? Ask me."
+        userName={state.account?.name}
         messages={messages}
         typing={typing}
-        starters={starterQuestions(state.profile)}
+        starters={avaStarters(pathname)}
         onAsk={ask}
         onClear={clear}
         className="h-full"
-        actions={
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="AI Agent settings"
-            nativeButton={false}
-            render={<Link href="/test-chat" onClick={() => setOpen(false)} />}
-          >
-            <SlidersHorizontalIcon />
-          </Button>
-        }
       />
-    </AgentLauncher>
+    </HelpLauncher>
   )
 }
 
@@ -82,9 +73,11 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   if (!ready || !state.account || !state.onboarded) return null
   return (
-    <AgentChatProvider>
-      <Frame account={state.account}>{children}</Frame>
-    </AgentChatProvider>
+    <HelpChatProvider>
+      <BackProvider>
+        <Frame account={state.account}>{children}</Frame>
+      </BackProvider>
+    </HelpChatProvider>
   )
 }
 
@@ -94,17 +87,9 @@ function Frame({ account, children }: { account: Account; children: ReactNode })
   const { resolvedTheme, setTheme } = useTheme()
   const { state, receiveFirstMessage, reset } = useSetup()
 
-  const guide = getStepProgress(deriveGuide(state))
-  const complete = guide.percent === 100
-  // Finished on an earlier visit: the guide is not there at all. Finished now: it fills up first, then goes.
-  const [guideGone, setGuideGone] = useState(complete)
-  useEffect(() => {
-    if (!complete || guideGone) return
-    const t = window.setTimeout(() => setGuideGone(true), celebration)
-    return () => window.clearTimeout(t)
-  }, [complete, guideGone])
-
-  // Only from the guide itself. Someone reading their first message in the Inbox stays there.
+  const guide = getStepProgress(deriveSetup(state))
+  // The guide stays until someone says they are finished. It never leaves on its own in the middle of something.
+  const guideGone = state.guideClosed
   useEffect(() => {
     if (guideGone && pathname === "/get-started") router.replace("/home")
   }, [guideGone, pathname, router])
@@ -129,9 +114,6 @@ function Frame({ account, children }: { account: Account; children: ReactNode })
   return (
     <SidebarProvider className="flex-col bg-sidebar" style={{ "--sidebar-width": "var(--nav-width)" } as CSSProperties}>
       <AppTopbar homeHref={guideGone ? "/home" : "/get-started"} search={<AppSearch groups={searchGroups} onSelect={(href) => router.push(href)} />}>
-        <Button variant="ghost" size="sm" className="max-md:hidden" nativeButton={false} render={<a href={help} target="_blank" rel="noreferrer" />}>
-          Help
-        </Button>
         <DemoControls
           controls={[
             {
@@ -156,19 +138,19 @@ function Frame({ account, children }: { account: Account; children: ReactNode })
               workspace={account.company || account.name}
               userName={account.name}
               userEmail={account.email}
-              trialDaysLeft={14}
+              trialDaysLeft={7}
               theme={resolvedTheme === "dark" ? "dark" : "light"}
               onThemeChange={setTheme}
               helpHref={help}
             />
           }
         />
-        <SidebarInset className="relative h-[calc(100svh-var(--topbar-height))] min-w-0 overflow-hidden bg-background md:mt-0! md:h-[calc(100svh-var(--topbar-height)-(--spacing(2)))] md:border md:peer-data-[variant=inset]:rounded-panel">
+        <SidebarInset className="relative h-[calc(100svh-var(--topbar-height))] min-w-0 overflow-hidden bg-background md:mt-0! md:h-[calc(100svh-var(--topbar-height)-(--spacing(2)))] md:border md:peer-data-[variant=inset]:rounded-surface">
           {/* relative: keeps visually hidden labels inside the scroll area. */}
           <div className="relative min-h-0 flex-1 overflow-y-auto">{children}</div>
           {!withoutLauncher.some((p) => pathname.startsWith(p)) && (
-            // On phones the button would cover the main button of the setup steps.
-            <FloatingAgent className={/^\/channels\/(?!connect)/.test(pathname) ? "max-sm:hidden" : undefined} />
+            // On phones the button would cover the main button of a form.
+            <FloatingHelp pathname={pathname} className={pathname === "/team" ? "max-sm:hidden" : undefined} />
           )}
         </SidebarInset>
       </div>

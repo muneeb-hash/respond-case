@@ -10,7 +10,7 @@ export interface AppTopbarProps {
   homeHref: string
   /** The search, kept in the middle of the window. */
   search: ReactNode
-  /** Help and other actions, on the right. */
+  /** Actions on the right. */
   children?: ReactNode
   className?: string
 }
@@ -21,7 +21,7 @@ export function AppTopbar({ homeHref, search, children, className }: AppTopbarPr
     <header
       data-slot="app-topbar"
       className={cn(
-        "sticky top-0 z-20 flex h-(--topbar-height) shrink-0 items-center gap-1 border-b bg-sidebar px-2 md:grid md:grid-cols-[1fr_minmax(0,32rem)_1fr] md:gap-4 md:border-b-0 md:px-4",
+        "sticky top-0 z-20 flex h-(--topbar-height) shrink-0 items-center gap-1 border-b bg-sidebar px-2 md:grid md:grid-cols-[1fr_minmax(0,28rem)_1fr] md:gap-4 md:border-b-0 md:px-4",
         className
       )}
     >

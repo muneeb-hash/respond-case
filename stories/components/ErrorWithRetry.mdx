@@ -1,0 +1,56 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks"
+
+import { Guide } from "./guide"
+import * as Stories from "./ErrorWithRetry.stories"
+
+<Meta of={Stories} />
+
+# ErrorWithRetry
+
+<Guide of="ErrorWithRetry" part="purpose" />
+
+<Canvas of={Stories.WithSecondaryAction} />
+
+## How to use it
+
+<Guide of="ErrorWithRetry" part="example" />
+
+## Props
+
+<Guide of="ErrorWithRetry" part="props" />
+
+## Rules
+
+<Guide of="ErrorWithRetry" part="rules" />
+
+## States
+
+### One way out
+
+The cause, what to do, and a retry.
+
+<Canvas of={Stories.Default} />
+
+### Retrying
+
+The button shows it is working.
+
+<Canvas of={Stories.Retrying} />
+
+### Retrying with a second way out
+
+Both buttons are off.
+
+<Canvas of={Stories.RetryingWithSecondaryAction} />
+
+### Without a next step
+
+When the cause says enough.
+
+<Canvas of={Stories.NoNextStep} />
+
+### With its own button text
+
+Say what the button does.
+
+<Canvas of={Stories.CustomRetryLabel} />
