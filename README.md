@@ -1,7 +1,9 @@
 # respond.io onboarding: from sign-up to a working Inbox
 
-**Prototype:** _add Vercel URL after deploy_
-**Storybook:** _add Vercel URL after deploy_
+**Prototype:** https://respond-case.vercel.app  
+**Storybook:** https://respond-case-storybook.vercel.app
+
+**Short on time?** Open [Connect WhatsApp](https://respond-case.vercel.app/channels/whatsapp). That is the issue I chose. The other screens show how it fits into the whole first run.
 
 My answer to the respond.io Product Designer test. I reviewed the live trial, then redesigned the first run as one flow: a customer writes, an AI Agent answers, and a teammate takes over when a person is needed.
 
@@ -9,7 +11,7 @@ My answer to the respond.io Product Designer test. I reviewed the live trial, th
 |---|---|
 | 1. Review | [Task 1](#task-1-review) below, every finding in [`docs/findings.md`](docs/findings.md), screenshots in [`docs/evidence/`](docs/evidence/) |
 | 2. Redesign | [Task 2](#task-2-redesign) below, `screens/`, `components/`, `stories/`, [`tokens/tokens.css`](tokens/tokens.css) |
-| 3. Hand over | [Task 3](#task-3-hand-over) below, [`docs/components.md`](docs/components.md), [`docs/prompt.md`](docs/prompt.md), [`screens/second-screen/`](screens/second-screen/) |
+| 3. Hand over | [Task 3](#task-3-hand-over) below, [`docs/components.md`](docs/components.md), [`docs/prompt.md`](docs/prompt.md), second screen: [Invite your team](https://respond-case.vercel.app/team) ([code](screens/second-screen/invite-team.tsx)) |
 
 **What I assumed.** I tested alone, as a first-time user with no business, and never finished connecting a channel. I have no respond.io usage data. In the prototype, Meta's window, the incoming messages and the AI replies are simulated, and the people are invented. The full list is in [`docs/decisions.md`](docs/decisions.md#all-assumptions).
 
@@ -140,7 +142,7 @@ More decisions, what needs engineering and the patterns I studied on Mobbin are 
 
 **The instructions** are in [`docs/components.md`](docs/components.md): general rules, then purpose, when not to use it, props, states and an example for each of the seven core components.
 
-**The second screen** is [Invite your team](screens/second-screen/invite-team.tsx), at `/team`. A fresh AI session built it from those instructions alone, in one prompt. It invented nothing, and it exposed three faults in my components and several gaps in my instructions. The prompt and every correction are in [`docs/prompt.md`](docs/prompt.md).
+**The second screen** is [Invite your team](https://respond-case.vercel.app/team) ([code](screens/second-screen/invite-team.tsx)). A fresh AI session built it from those instructions alone, in one prompt. It invented nothing, and it exposed three faults in my components and several gaps in my instructions. The prompt and every correction are in [`docs/prompt.md`](docs/prompt.md).
 
 ### How another team would use this
 

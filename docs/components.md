@@ -72,15 +72,15 @@ A page that sits below another one starts its header with `<BackLink href="/get-
 
 ## The seven core components
 
-| Component | Use it to |
-|---|---|
-| [StepList](#steplist) | Show a whole path and do the current step |
-| [StepOverview](#stepoverview) | Show where someone is in a task with several screens |
-| [StepPanel](#steppanel) | Hold the one step being worked on |
-| [ChoiceGroup](#choicegroup) | Ask a question with a few answers |
-| [ChannelCard](#channelcard) | Offer a channel to connect |
-| [StatusBanner](#statusbanner) | Say what state something is in |
-| [ErrorWithRetry](#errorwithretry) | Say why something failed and let people try again |
+| Component | Use it to | Live |
+|---|---|---|
+| [StepList](#steplist) | Show a whole path and do the current step | [Storybook](https://respond-case-storybook.vercel.app/?path=/docs/components-steplist--docs) |
+| [StepOverview](#stepoverview) | Show where someone is in a task with several screens | [Storybook](https://respond-case-storybook.vercel.app/?path=/docs/components-stepoverview--docs) |
+| [StepPanel](#steppanel) | Hold the one step being worked on | [Storybook](https://respond-case-storybook.vercel.app/?path=/docs/components-steppanel--docs) |
+| [ChoiceGroup](#choicegroup) | Ask a question with a few answers | [Storybook](https://respond-case-storybook.vercel.app/?path=/docs/components-choicegroup--docs) |
+| [ChannelCard](#channelcard) | Offer a channel to connect | [Storybook](https://respond-case-storybook.vercel.app/?path=/docs/components-channelcard--docs) |
+| [StatusBanner](#statusbanner) | Say what state something is in | [Storybook](https://respond-case-storybook.vercel.app/?path=/docs/components-statusbanner--docs) |
+| [ErrorWithRetry](#errorwithretry) | Say why something failed and let people try again | [Storybook](https://respond-case-storybook.vercel.app/?path=/docs/components-errorwithretry--docs) |
 
 StepList, StepOverview and StepPanel share one `Step` type, so a step is described once and can be shown in all three.
 

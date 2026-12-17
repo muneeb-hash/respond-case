@@ -3,7 +3,7 @@
 import { BotIcon, HomeIcon, InboxIcon, ListChecksIcon, MessagesSquareIcon } from "lucide-react"
 import { useTheme } from "next-themes"
 import { usePathname, useRouter } from "next/navigation"
-import { useEffect, type CSSProperties, type ReactNode } from "react"
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react"
 
 import { AccountMenu } from "@/components/account-menu"
 import { AppSearch } from "@/components/app-search"
@@ -63,13 +63,18 @@ function FloatingHelp({ pathname, className }: { pathname: string; className?: s
 
 export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter()
-  const { state, ready } = useSetup()
+  const { state, ready, ensureDemoAccount } = useSetup()
+  const hadAccount = useRef(false)
 
   useEffect(() => {
     if (!ready) return
-    if (!state.account) router.replace("/signup")
-    else if (!state.onboarded) router.replace("/welcome")
-  }, [ready, state.account, state.onboarded, router])
+    if (state.account) {
+      hadAccount.current = true
+      if (!state.onboarded) router.replace("/welcome")
+    } else if (hadAccount.current) router.replace("/signup")
+    // Prototype: a direct link from the README opens its screen with a sample account.
+    else ensureDemoAccount()
+  }, [ready, state.account, state.onboarded, ensureDemoAccount, router])
 
   if (!ready || !state.account || !state.onboarded) return null
   return (
